@@ -192,3 +192,35 @@
   --text-shadow-login-link: 2px 2px 4px rgba(0, 0, 0, 0.5);
   --text-shadow-recovery-arrow: 0 0 10px var(--main-bg-color);
 }
+
+/* Shared roles from the original palette and the 8px layout grid */
+:root {
+  --surface: #111111;
+  --surface-raised: var(--phone-speaker);
+  --surface-hover: #222222;
+  --divider: #333333;
+  --control-border: #595959;
+  --copy: var(--ghost-color);
+  --muted: var(--about-copy);
+  --accent: var(--highlight-color);
+  --page-width: 1200px;
+  --gutter: clamp(16px, 5vw, 64px);
+  --space-4: 4px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-80: 80px;
+  --radius-control: 12px;
+  --radius-card: 24px;
+  --radius-pill: 100px;
+  --ease-fast: 160ms ease;
+  --ease: 200ms ease;
+  --ease-slow: 240ms ease;
+  --elevation-subtle: 0 1px 2px rgba(0, 0, 0, .25), 0 2px 8px rgba(0, 0, 0, .15);
+  --elevation-card: 0 3px 8px rgba(0, 0, 0, .25), 0 12px 32px rgba(0, 0, 0, .32);
+  --elevation-raised: 0 4px 16px rgba(0, 0, 0, .3), 0 16px 48px rgba(0, 255, 0, .08);
+  --elevation-modal: 0 8px 24px rgba(0, 0, 0, .4), 0 32px 80px rgba(0, 0, 0, .6);
+  --elevation-floating: 0 8px 20px rgba(0, 0, 0, .42), 0 24px 72px rgba(0, 255, 0, .12);
+}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block header %}
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="top-bar">
+    <div class="wrap top-bar-inner">
+        {% include "includes/brand.html" %}
+        {% with current=request.resolver_match.url_name %}
+        <nav class="nav-links" id="site-nav" aria-label="Main">
+            <a href="{% url 'home' %}" {% if current == 'home' %}aria-current="page"{% endif %}>Home</a>
+            <a href="{% url 'faqs' %}" {% if current == 'faqs' %}aria-current="page"{% endif %}>FAQs</a>
+            <a href="{% url 'profile' %}" {% if current == 'profile' %}aria-current="page"{% endif %}>Profile</a>
+            <a href="{% url 'about_app' %}" {% if current == 'about_app' %}aria-current="page"{% endif %}>About App</a>
+        </nav>
+        {% endwith %}
+        <div id="login-status">
+            <a id="login-button" class="btn btn-outline login-btn" href="{% url 'login_signin' %}"
+               {% if user.is_authenticated %}hidden{% endif %}>
+                Log In <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
+            <div class="username-logout" {% if not user.is_authenticated %}hidden{% endif %}>
+                <span class="welcome">Welcome, <strong id="welcome-name">{{ user.username }}</strong></span>
+                <button id="logout-button" class="btn btn-outline logout-btn" type="button">
+                    Log Out <i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                </button>
+            </div>
+            <button type="button" class="menu-toggle icon-btn" aria-label="Open navigation"
+                    aria-controls="site-nav" aria-expanded="false">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+</header>
+{% endblock %}
+
+{% block footer %}
+<footer class="site-footer">
+    <div class="wrap footer-inner">
+        {% include "includes/brand.html" %}
+        <p>Built with Django by <a href="https://github.com/Ghosts6/" target="_blank" rel="noopener noreferrer">ghosts6</a></p>
+        <nav aria-label="Footer">
+            <a href="{% url 'faqs' %}">FAQs</a>
+            <a href="{% url 'about_app' %}">About App</a>
+        </nav>
+    </div>
+</footer>
+{% endblock %}
