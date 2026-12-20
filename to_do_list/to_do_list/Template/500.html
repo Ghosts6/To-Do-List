@@ -1,42 +1,21 @@
+{% extends "base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-    <link href="{% static 'css/500.css' %}" rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'fav/favicon-32x32.png'%}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'fav/favicon-16x16.png'%}">
-    <link rel="mask-icon" href="{% static 'fav/safari-pinned-tab.svg'%}" color="#111313">
-    <link rel="manifest" href="{% static 'fav/site.webmanifest'%}">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="msapplication-TileColor" content="#111313">
-    <meta name="theme-color" content="#100f0f">
-    <title>Unexpected Error-500</title>
-</head>
-<body class="loading">
-  <div id="particles-js"></div>
-  <h1>500</h1>
-  <h2>Unexpected Error <b>:(</b></h2>
-  <div class="gears">
-    <div class="gear one">
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
+{% block title %}Unexpected Error 500 · ToDoList{% endblock %}
+{% block alerts %}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/500.css' %}">{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/500.js' %}"></script>{% endblock %}
+{% block body_class %}loading{% endblock %}
+
+{% block content %}
+<main class="wrap">
+    <h1>500</h1>
+    <h2>Unexpected Error <b>:(</b></h2>
+    <div class="gears" aria-hidden="true">
+        <div class="gear one"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+        <div class="gear two"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+        <div class="gear three"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
     </div>
-    <div class="gear two">
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
-    </div>
-    <div class="gear three">
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
-    </div>
-  </div>
-  <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
-  <script src="{% static 'js/particles.js' %}"></script>
-  <script src="{% static 'js/500.js' %}"></script>
-</body>
-</html>
+    <a class="btn" id="home-link" href="{% url 'home' %}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Home</a>
+    <p id="redirect-notice" hidden>Returning home in two minutes. <button type="button" id="cancel-redirect">Stay here</button></p>
+</main>
+{% endblock %}
