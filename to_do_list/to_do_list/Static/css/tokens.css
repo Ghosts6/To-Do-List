@@ -60,6 +60,17 @@
   );
   --phone-side: linear-gradient(to right, #111111, #222222, #333333, #464646, #595959);
 
+  /* Bevels sampled from the original img/logo.png, scoped to the K mark. */
+  --logo-base: #010431;
+  --logo-reflection: #310b3e;
+  --logo-depth: #27306b;
+  --logo-side: #374079;
+  --logo-light: #7285a5;
+  --logo-coral: #fea190;
+  --logo-rose: #c18793;
+  --logo-shadow: #564a7c;
+  --logo-highlight: #f5f9f8;
+
   /* Particle canvas and browser metadata */
   --particle-dot: #00ff00;
   --particle-line: #00ff00;
@@ -202,6 +213,7 @@
   --muted: var(--about-copy);
   --accent: var(--highlight-color);
   --page-width: 1200px;
+  --header-height: 96px;
   --gutter: clamp(16px, 5vw, 64px);
   --space-4: 4px;
   --space-16: 16px;

@@ -39,15 +39,17 @@
 {% block footer %}
 <footer class="site-footer">
     <div class="wrap footer-inner">
-        {% include "includes/brand.html" %}
-        <p>Built with Django by <a href="https://github.com/Ghosts6/" target="_blank" rel="noopener noreferrer">ghosts6</a></p>
-        <button class="motion-toggle" type="button" hidden>
-            <i class="fas fa-pause" aria-hidden="true"></i> <span>Pause motion</span>
-        </button>
+        <div class="footer-brand">
+            {% include "includes/brand.html" %}
+            <p>Built with Django by <a href="https://github.com/Ghosts6/" target="_blank" rel="noopener noreferrer">ghosts6</a></p>
+        </div>
         <nav aria-label="Footer">
             <a href="{% url 'faqs' %}">FAQs</a>
             <a href="{% url 'about_app' %}">About App</a>
         </nav>
+        <button class="motion-toggle" type="button" hidden>
+            <i class="fas fa-pause" aria-hidden="true"></i> <span>Pause motion</span>
+        </button>
     </div>
 </footer>
 {% endblock %}

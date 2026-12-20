@@ -25,6 +25,7 @@
     {% block scripts %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
+    {% include "includes/brand_mark.html" %}
     <div id="particles-js" aria-hidden="true" data-source="{% static 'vendor/particles/particles.min.js' %}"></div>
     {% block header %}{% endblock %}
     {% block content %}{% endblock %}

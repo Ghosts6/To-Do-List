@@ -120,7 +120,7 @@
         document.addEventListener('focusin', event => {
             if (!header.contains(event.target)) setMenu(false);
         });
-        matchMedia('(max-width: 760px)').addEventListener('change', () => setMenu(false));
+        matchMedia('(max-width: 800px)').addEventListener('change', () => setMenu(false));
         document.getElementById('logout-button').addEventListener('click', async event => {
             const button = event.currentTarget;
             button.disabled = true;

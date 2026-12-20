@@ -24,7 +24,7 @@
 
 html {
   color-scheme: dark;
-  scroll-padding-top: 104px;
+  scroll-padding-top: calc(var(--header-height) + 24px);
   scrollbar-color: var(--accent) var(--main-bg-color);
   scrollbar-width: thin;
 }
@@ -180,39 +180,52 @@ button:disabled { opacity: .64; cursor: wait; }
   justify-content: space-between;
   gap: 24px;
 }
-.top-bar-inner { min-height: 80px; position: relative; }
+.top-bar-inner { min-height: var(--header-height); position: relative; }
 .logo-title, #login-status, .username-logout, .nav-links {
   display: flex;
   align-items: center;
 }
 .logo-title {
-  gap: 4px;
+  width: max-content;
+  min-height: 48px;
+  gap: 16px;
   font: 700 1.4375rem/1.2 var(--font-section);
   letter-spacing: -.035em;
 }
 .logo-title:hover { color: var(--copy); }
-.logo-title img { width: 48px; margin-left: -10px; }
+.brand-symbols { position: absolute; pointer-events: none; }
+.brand-mark {
+  width: 32px;
+  aspect-ratio: 265 / 340;
+  transition: transform var(--ease-slow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .logo-title:is(:hover, :focus-visible) .brand-mark {
+    transform: perspective(160px) translateY(-2px) rotateY(-22deg) rotateZ(-6deg);
+  }
+}
 .logo-title span span { color: var(--accent); }
-.nav-links { gap: clamp(20px, 3vw, 48px); }
+.nav-links { gap: clamp(32px, 4.5vw, 64px); }
 .nav-links a, .site-footer a:where(:not(.logo-title)) {
   font: 500 .9375rem/1.5 var(--font-section);
   color: var(--muted);
 }
-.nav-links a { position: relative; padding-block: 12px; }
+.nav-links a { position: relative; padding-block: 16px; }
+.site-footer nav a { display: inline-flex; align-items: center; min-height: 48px; }
 .site-footer p a { text-decoration: underline; text-underline-offset: .25em; }
 .nav-links a:hover, .nav-links [aria-current], .site-footer a:where(:not(.logo-title)):hover { color: var(--accent); }
 .nav-links [aria-current]::after {
   content: "";
   position: absolute;
-  bottom: 4px;
+  bottom: 6px;
   inset-inline: 0;
   margin-inline: auto;
   height: 2px;
   border-radius: 2px;
   background: currentColor;
 }
-#login-status, .username-logout { gap: 16px; }
-#login-status .btn { min-height: 44px; padding: 10px 20px; font-size: .875rem; }
+#login-status, .username-logout { gap: 24px; }
+#login-status .btn { min-height: 48px; padding: 12px 24px; font-size: .9375rem; }
 :where(#login-status) .btn i { color: var(--accent); }
 .welcome {
   font-size: .875rem;
@@ -245,8 +258,16 @@ html.motion-paused, .motion-paused * { scroll-behavior: auto; }
   border-top: 1px solid var(--surface-hover);
   background: var(--main-bg-color);
 }
-.footer-inner { min-height: 112px; padding-block: 32px; }
-.site-footer nav { display: flex; gap: 24px; }
+.footer-inner {
+  padding-block: clamp(48px, 5vw, 72px);
+  gap: clamp(40px, 6vw, 88px);
+}
+.footer-brand { display: grid; gap: 16px; margin-right: auto; }
+.site-footer nav { display: flex; align-items: center; gap: clamp(32px, 4.5vw, 64px); }
+.site-footer .motion-toggle {
+  border-left: 1px solid var(--divider);
+  padding-left: clamp(40px, 6vw, 88px);
+}
 .site-footer p { font-size: .9375rem; }
 #scrollToTopButton {
   position: fixed;
@@ -303,28 +324,31 @@ div.swal2-container div.swal2-popup {
 .swal2-popup .swal2-error [class^="swal2-x-mark-line"] { background: var(--error-red); }
 .swal2-popup .swal2-icon, .swal2-popup .swal2-icon * { animation-duration: 240ms; }
 
-@media (min-width: 1080px) {
+@media (min-width: 1200px) {
   .top-bar-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
   .top-bar-inner .logo-title { justify-self: start; }
   #login-status { justify-self: end; }
 }
-@media (max-width: 1080px) {
+@media (max-width: 1199px) {
   .welcome { max-width: 96px; }
+  .nav-links { gap: 32px; }
+  .username-logout { gap: 16px; }
 }
 @media (max-width: 920px) {
-  .footer-inner { flex-wrap: wrap; justify-content: center; }
   .welcome { max-width: 60px; font-size: 0; }
   #welcome-name { font-size: .875rem; }
-  .username-logout { gap: 8px; }
+  .nav-links { gap: 24px; }
+  #login-status .btn { padding-inline: 16px; }
 }
-@media (max-width: 760px) {
+@media (max-width: 800px) {
+  :root { --header-height: 80px; }
   .welcome { display: none; }
-  .top-bar-inner { min-height: 68px; gap: 8px; }
-  .logo-title { font-size: 1.25rem; }
-  .logo-title img { width: 40px; margin-left: -8px; }
-  #login-status { gap: 4px; }
-  #login-status .btn { padding-inline: 14px; gap: 8px; }
-  .menu-toggle { display: inline-flex; margin-right: -8px; }
+  .top-bar-inner { gap: 16px; }
+  .logo-title { font-size: 1.25rem; gap: 12px; }
+  .brand-mark { width: 26px; }
+  #login-status { gap: 16px; }
+  #login-status .btn { min-height: 44px; padding: 10px 16px; gap: 10px; font-size: .875rem; }
+  .menu-toggle { display: inline-flex; margin-right: -8px; font-size: 1.125rem; }
   .nav-links {
     display: none;
     position: absolute;
@@ -332,8 +356,10 @@ div.swal2-container div.swal2-popup {
     inset-inline: 0;
     flex-direction: column;
     align-items: stretch;
-    gap: 4px;
-    padding: 12px;
+    gap: 8px;
+    padding: 16px;
+    max-height: calc(100dvh - var(--header-height) - 24px);
+    overflow-y: auto;
     background: var(--surface);
     border: 1px solid var(--divider);
     border-radius: var(--radius-15);
@@ -347,12 +373,17 @@ div.swal2-container div.swal2-popup {
     border-bottom: 1px solid var(--divider);
   }
   .nav-links [aria-current]::after { display: none; }
-  .nav-links a { padding: 12px 16px; border-radius: var(--radius-8); }
+  .nav-links a { padding: 16px 24px; border-radius: var(--radius-8); }
   .nav-links a:hover, .nav-links [aria-current] { background: var(--surface-hover); }
-  .footer-inner { flex-direction: column; gap: 16px; }
+  .footer-inner { flex-direction: column; gap: 24px; }
+  .footer-brand { margin: 0; justify-items: center; }
+  .site-footer nav { gap: 48px; }
+  .site-footer .motion-toggle { padding-left: 0; border-left: none; }
   #scrollToTopButton { right: 16px; bottom: 16px; }
 }
-@media (max-width: 360px) {
+@media (max-width: 374px) {
+  #login-status { gap: 8px; }
+  #login-status .btn { padding-inline: 12px; }
   :where(#login-status) .btn i { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
