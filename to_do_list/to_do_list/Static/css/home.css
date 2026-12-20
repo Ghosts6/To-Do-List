@@ -21,7 +21,7 @@
   word-spacing: .04em;
   line-height: 1.06;
 }
-.intro h1 span { color: var(--accent); }
+.intro :where(h1) span { color: var(--accent); }
 .intro-FadeInBottom {
   max-width: 43ch;
   text-wrap: balance;
@@ -255,7 +255,6 @@
   box-shadow: var(--elevation-card);
 }
 main h2 { margin: 16px 0 24px; }
-main h2 i { color: var(--accent); font-size: .85em; margin-right: 4px; }
 .description { font-size: 1.125rem; line-height: 1.7; max-width: 46ch; }
 .benefits-list {
   padding: 0;
@@ -265,6 +264,7 @@ main h2 i { color: var(--accent); font-size: .85em; margin-right: 4px; }
   gap: 12px;
 }
 .benefits-list i { color: var(--accent); margin-right: 12px; }
+.wrap h2 i { color: var(--accent); font-size: .85em; margin-right: 4px; }
 .guest-note { margin-top: 24px; }
 .to-do-form { min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {

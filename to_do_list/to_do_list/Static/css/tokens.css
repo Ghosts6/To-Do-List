@@ -191,10 +191,8 @@
   /* Original text shadows */
   --text-shadow-login-link: 2px 2px 4px rgba(0, 0, 0, 0.5);
   --text-shadow-recovery-arrow: 0 0 10px var(--main-bg-color);
-}
 
-/* Shared roles from the original palette and the 8px layout grid */
-:root {
+  /* Shared roles from the original palette and the 8px layout grid */
   --surface: #111111;
   --surface-raised: var(--phone-speaker);
   --surface-hover: #222222;

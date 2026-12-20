@@ -5,7 +5,7 @@
   justify-content: space-between;
   gap: 32px;
 }
-.title-header h1 i { color: var(--accent); font-size: .76em; }
+.title-header :where(h1) i { color: var(--accent); font-size: .76em; }
 .summary {
   display: flex;
   align-items: center;
@@ -55,7 +55,7 @@
   background: var(--main-bg-color);
   box-shadow: var(--elevation-subtle);
 }
-.tab-btn:not(.btn) i { width: 20px; text-align: center; }
+.tab-btn:where(:not(.btn)) i { width: 20px; text-align: center; }
 .tab-count { margin-left: auto; color: var(--muted); font-size: .875rem; }
 .active .tab-count { color: var(--accent); }
 .task-nav .btn { margin-top: 12px; }
@@ -94,7 +94,7 @@
   align-items: center;
 }
 .task-left { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
-.task-left > div { min-width: 0; }
+.task-left > :last-child { min-width: 0; }
 .task-icon { color: var(--accent); margin-top: 5px; }
 .task-title {
   font-size: 1rem;
@@ -126,7 +126,6 @@
 .task-actions .icon-btn:hover { color: var(--accent); }
 .task-actions .delete-task:hover, .discard-task i { color: var(--error-red); }
 .toggle-desc i { transition: transform var(--ease); }
-.toggle-desc[aria-expanded="true"] i { transform: rotate(180deg); }
 .task-editor {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(140px, 2fr);
@@ -144,6 +143,7 @@
   text-align: center;
 }
 .task-empty > i { color: var(--accent); font-size: 2.25rem; }
+.toggle-desc[aria-expanded="true"] i { transform: rotate(180deg); }
 @media (max-width: 1100px) {
   .task-view { grid-template-columns: 1fr auto; }
   .task-left { grid-column: 1 / -1; }

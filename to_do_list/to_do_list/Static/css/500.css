@@ -47,9 +47,9 @@ h2 { margin: 16px 0 40px; font-size: var(--font-size-1-5rem); color: var(--error
   border: clamp(3px, 1vw, 5px) solid var(--stroke-color);
   z-index: 3;
 }
-.gear.one { left: 6.8%; top: 8%; }
-.gear.two { left: 36.35%; top: 28.45%; }
-.gear.three { right: 6.8%; top: 10.3%; }
+.gear.one { left: 6.8%; top: 8%; animation: anticlockwiseErrorStop 2s linear infinite; }
+.gear.two { left: 36.35%; top: 28.45%; animation: anticlockwiseError 2s linear infinite; }
+.gear.three { right: 6.8%; top: 10.3%; animation: clockwiseError 2s linear infinite; }
 .gear .bar {
   position: absolute;
   left: -12.5%;
@@ -143,18 +143,6 @@ h2 { margin: 16px 0 40px; font-size: var(--font-size-1-5rem); color: var(--error
   100% {
     transform: rotate(0deg);
   }
-}
-
-.gear.one {
-  animation: anticlockwiseErrorStop 2s linear infinite;
-}
-
-.gear.two {
-  animation: anticlockwiseError 2s linear infinite;
-}
-
-.gear.three {
-  animation: clockwiseError 2s linear infinite;
 }
 
 .loading .gear.one,
