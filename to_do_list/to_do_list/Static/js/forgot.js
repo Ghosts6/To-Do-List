@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', function() {
     const csrfToken = getCookie('csrftoken');
-    const form = document.querySelector('main');
+    const form = document.getElementById('forgot-form');
     const submitButton = document.getElementById('submit');
     const emailInput = document.getElementById('email');
 
@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        fetch('/forgot', {
+        fetch(form.action, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

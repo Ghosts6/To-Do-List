@@ -43,7 +43,7 @@ document.addEventListener("DOMContentLoaded", function() {
             if (data.is_superuser) {
                 window.location.href = '/admin/';
             } else {
-                window.location.href = '/home/';
+                window.location.href = container.dataset.nextUrl || '/home/';
             }
         } catch (error) {
             console.error('Error:', error);
@@ -84,7 +84,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
             if (data.success) {
                 showAlert('success', 'Operation Successful', 'Signup successful!');
-                window.location.href = '/home/';
+                window.location.href = container.dataset.nextUrl || '/home/';
             } else {
                 showAlert('error', 'Error', data.message || 'Signup failed. Please try again.');
             }

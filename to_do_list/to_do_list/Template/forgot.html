@@ -20,6 +20,8 @@
 <body>
    <div id="particles-js"></div>
     <main>
+        <form id="forgot-form" method="post" action="{% url 'forgot' %}">
+            {% csrf_token %}
         <div class="icons">
             <i class="fa fa-lock fa-4x"></i>
             <i class="fa-solid fa-arrow-right" onclick="window.location.href='{% url 'login_signin' %}'"></i>
@@ -30,7 +32,8 @@
             <span class="input-group-addon"><i class="glyphicon glyphicon-envelope color-blue"></i></span>
             <input id="email" name="email" placeholder="email address" class="form-control" type="email">
         </div>
-        <button class="btn" id="submit">submit</button>       
+        <button class="btn" id="submit" type="submit">submit</button>
+        </form>
     </main>
     <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>

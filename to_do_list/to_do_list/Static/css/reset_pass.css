@@ -165,11 +165,6 @@ main .back-to-login:hover span {
     color: var(--main-bg-color);
 }
 
-#N-lock,
-#C-lock {
-    display: none;
-}
-
 #N-lock {
     position: absolute;
     left: 4%;

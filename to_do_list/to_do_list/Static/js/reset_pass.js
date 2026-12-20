@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     title: 'Password Reset',
                     text: 'Your password has been successfully reset.',
                 }).then(() => {
-                    window.location.href = '../login';
+                    window.location.href = document.querySelector('.back-to-login').href;
                 });
             }
         })

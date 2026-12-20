@@ -19,7 +19,7 @@
 <body>
     <main>
         <div id="particles-js"></div>
-        <div class="container" id="container">
+        <div class="container" id="container" data-next-url="{{ next_url }}">
             <div class="form-container sign-up-container">
                 <form action="{% url 'signup_api' %}" method="post" id="signUpForm">
                     {% csrf_token %}
