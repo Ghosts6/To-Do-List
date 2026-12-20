@@ -1,22 +1,3 @@
-:root {
-  --main-bg-color: #000000; 
-  --text-color: #00ff00;
-  --highlight-color: #00ff00; 
-  --secondary-highlight: #ffffff; 
-  --btn-bg-color: #000000;
-  --btn-border-color: #00ff00;
-  --btn-hover-color: #00ff00;
-  --ghost-color: #ffffff;
-  --ghost-border-highlight: #00ff00;
-  --input-bg-color: #333333; 
-  --input-icon-color: #00ff00; 
-  --social-bg-color: #00ff00;
-  --social-hover-bg-color: #008000; 
-  --link-color: #00ff00; 
-  --link-hover-color: #ffffff; 
-  --overlay-gradient: linear-gradient(to right, #000000, #00ff00); 
-}
-
 body {
   background: var(--main-bg-color);
   background-size: cover;
@@ -25,7 +6,7 @@ body {
   margin: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-body);
   color: var(--text-color);
 }
 
@@ -44,8 +25,8 @@ body {
   top: 45%;
   transform: translate(-50%, -50%);
   background-color: var(--main-bg-color);
-  border-radius: 10px;
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25), 0 10px 10px rgba(0, 0, 0, 0.22);
+  border-radius: var(--radius-10);
+  box-shadow: var(--shadow-login-panel);
   overflow: hidden;
   width: 800px;
   max-width: 100%;
@@ -59,62 +40,62 @@ body {
 }
 
 .container h1 {
-  font-weight: bold;
+  font-weight: var(--weight-bold);
   margin: 0;
 }
 
 .container p {
-  font-size: 14px;
-  font-weight: 100;
-  line-height: 20px;
-  letter-spacing: 0.5px;
-  margin: 20px 0 30px;
+  font-size: var(--font-size-14px);
+  font-weight: var(--weight-100);
+  line-height: var(--line-20px);
+  letter-spacing: var(--tracking-body);
+  margin: var(--space-20) 0 var(--space-30);
 }
 
 .container span {
-  font-size: 12px;
+  font-size: var(--font-size-12px);
 }
 
 .container a {
   color: var(--link-color);
-  font-size: 14px;
+  font-size: var(--font-size-14px);
   text-decoration: none;
-  margin: 15px 0;
+  margin: var(--space-15) 0;
 }
 
 .container a:hover {
   color: var(--link-hover-color);
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  text-shadow: var(--text-shadow-login-link);
   transition: color 0.3s ease-in-out;
 }
 
 button {
-  border-radius: 10px;
-  border: 1px solid var(--highlight-color);
+  border-radius: var(--radius-10);
+  border: var(--border-1) solid var(--highlight-color);
   background-color: var(--highlight-color);
   color: var(--btn-bg-color);
-  font-size: 12px;
-  font-weight: bold;
-  padding: 12px 45px;
-  letter-spacing: 1px;
+  font-size: var(--font-size-12px);
+  font-weight: var(--weight-bold);
+  padding: var(--space-12) var(--space-45);
+  letter-spacing: var(--tracking-button);
   text-transform: uppercase;
   transition: transform 80ms ease-in;
   cursor: pointer;
 }
 
 button.Sghost, button.Lghost {
-  background-color: transparent;
+  background-color: var(--transparent);
   border-color: var(--ghost-color);
 }
 
 button.Sghost:hover {
   text-decoration: underline;
-  border: 1px solid var(--ghost-border-highlight);
+  border: var(--border-1) solid var(--ghost-border-highlight);
 }
 
 button.Lghost:hover {
   text-decoration: underline;
-  border: 1px solid var(--ghost-border-highlight);
+  border: var(--border-1) solid var(--ghost-border-highlight);
 }
 
 button:active {
@@ -128,28 +109,28 @@ button:focus {
 #S-btn, #L-btn {
   background: var(--btn-bg-color);
   font-family: inherit;
-  padding: 0.6em 1.3em;
-  font-weight: 900;
-  font-size: 15px;
-  font-weight: lighter;
-  border: 3px solid var(--btn-border-color);
+  padding: var(--space-0-6em) var(--space-1-3em);
+  font-weight: var(--weight-900);
+  font-size: var(--font-size-15px);
+  font-weight: var(--weight-lighter);
+  border: var(--border-3) solid var(--btn-border-color);
   color: var(--ghost-color);
-  border-radius: 0.4em;
-  box-shadow: 0.1em 0.1em;
+  border-radius: var(--radius-auth-button);
+  box-shadow: var(--shadow-auth-button);
   cursor: pointer;
   white-space: nowrap;
-  margin-right: 30px;
+  margin-right: var(--space-30);
 }
 
 #S-btn:hover, #L-btn:hover {
   transform: translate(-0.05em, -0.05em);
   color: var(--btn-hover-color);
-  box-shadow: 0.15em 0.15em;
+  box-shadow: var(--shadow-auth-button-hover);
 }
 
 #S-btn:active, #L-btn:active {
   transform: translate(0.05em, 0.05em);
-  box-shadow: 0.05em 0.05em;
+  box-shadow: var(--shadow-auth-button-active);
 }
 
 .container form {
@@ -158,7 +139,7 @@ button:focus {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  padding: 0 50px;
+  padding: 0 var(--space-50);
   height: 100%;
   text-align: center;
 }
@@ -166,8 +147,8 @@ button:focus {
 .container input {
   background-color: var(--input-bg-color);
   border: none;
-  padding: 12px 15px;
-  margin: 8px 0;
+  padding: var(--space-12) var(--space-15);
+  margin: var(--space-8) 0;
   width: 100%;
 }
 
@@ -180,7 +161,7 @@ button:focus {
 
 .input-container input {
   width: calc(100% - 30px);
-  padding-right: 30px;
+  padding-right: var(--space-30);
 }
 
 .input-container i {
@@ -248,7 +229,7 @@ button:focus {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  padding: 0 40px;
+  padding: 0 var(--space-40);
   text-align: center;
   top: 0;
   height: 100%;

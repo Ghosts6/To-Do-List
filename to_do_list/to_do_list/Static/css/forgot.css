@@ -1,25 +1,3 @@
-:root {
-  --main-bg-color: #000000; 
-  --text-color: #00ff00;
-  --highlight-color: #00ff00; 
-  --secondary-highlight: #ffffff; 
-  --btn-bg-color: #000000;
-  --btn-border-color: #00ff00;
-  --btn-hover-color: #00ff00;
-  --ghost-color: #ffffff;
-  --ghost-color-transparent: #ffffff50;
-  --ghost-border-highlight: #00ff00;
-  --input-bg-color: #333333; 
-  --input-icon-color: #00ff00; 
-  --social-bg-color: #00ff00;
-  --social-hover-bg-color: #008000; 
-  --link-color: #00ff00; 
-  --link-hover-color: #ffffff; 
-  --overlay-gradient: linear-gradient(to right, #000000, #00ff00); 
-  --soft-blue: #00bfff;
-  --soft-blue-hover: #00bfff96;
-}
-
 html {
   scroll-behavior: smooth;
 }
@@ -32,7 +10,7 @@ body {
   margin: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-body);
   color: var(--text-color);
 }
 
@@ -46,8 +24,8 @@ body {
 
 ::-webkit-scrollbar-thumb {
   background-color: var(--highlight-color); 
-  border-radius: 10px; 
-  border: 2px solid var(--main-bg-color); 
+  border-radius: var(--radius-10);
+  border: var(--border-2) solid var(--main-bg-color);
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -77,10 +55,10 @@ main {
     top: 50%;
     transform: translate(-50%, -50%);
     width: 450px;
-    padding: 20px;
-    border: 1px solid var(--btn-border-color); 
+    padding: var(--space-20);
+    border: var(--border-1) solid var(--btn-border-color);
     background-color: var(--ghost-color-transparent); 
-    border-radius: 15px;
+    border-radius: var(--radius-15);
     position: fixed;
     text-align: left;
     display: flex;
@@ -94,18 +72,18 @@ main {
     width: 100%;
     position: absolute;
     top: 10%;
-    padding: 0 20px;
+    padding: 0 var(--space-20);
 }
 
 .fa-4x {
     position: relative;
     left: 45%;
-    font-size: 60px;
+    font-size: var(--font-size-60px);
     color: var(--input-icon-color); 
 }
 
 .fa-arrow-right {
-    font-size: 20px;
+    font-size: var(--font-size-20px);
     cursor: pointer;
     transition: color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
     color: var(--input-icon-color); 
@@ -114,26 +92,26 @@ main {
 .fa-arrow-right:hover {
     color: var(--highlight-color); 
     transform: scale(1.2);
-    text-shadow: 0 0 10px var(--main-bg-color);
+    text-shadow: var(--text-shadow-recovery-arrow);
 }
 
 h1 {
-    margin-top: 100px;
-    font-family: sans-serif;
-    font-weight: bolder;
-    font-size: 24px;
+    margin-top: var(--space-100);
+    font-family: var(--font-recovery);
+    font-weight: var(--weight-bolder);
+    font-size: var(--font-size-24px);
     color: var(--text-color);
 }
 
 h2 {
-    margin-top: 10px;
-    font-family: sans-serif;
-    font-size: 18px;
+    margin-top: var(--space-10);
+    font-family: var(--font-recovery);
+    font-size: var(--font-size-18px);
     color: var(--secondary-highlight); 
 }
 
 .input-group {
-    margin-top: 20px;
+    margin-top: var(--space-20);
     width: 100%;
 }
 
@@ -146,26 +124,26 @@ h2 {
 .btn {
     background: var(--btn-bg-color); 
     font-family: inherit;
-    padding: 0.6em 1.3em;
-    font-weight: 900;
-    font-size: 15px;
-    font-weight: lighter;
-    border: 3px solid var(--btn-border-color); /* replaced with --btn-border-color */
+    padding: var(--space-0-6em) var(--space-1-3em);
+    font-weight: var(--weight-900);
+    font-size: var(--font-size-15px);
+    font-weight: var(--weight-lighter);
+    border: var(--border-3) solid var(--btn-border-color); /* replaced with --btn-border-color */
     color: var(--secondary-highlight); /* replaced with --secondary-highlight */
-    border-radius: 0.4em;
-    box-shadow: 0.1em 0.1em;
+    border-radius: var(--radius-auth-button);
+    box-shadow: var(--shadow-auth-button);
     cursor: pointer;
     white-space: nowrap;
-    margin-top: 20px;
+    margin-top: var(--space-20);
 }
 
 .btn:hover {
     transform: translate(-0.05em, -0.05em);
     color: var(--btn-hover-color); /* replaced with --btn-hover-color */
-    box-shadow: 0.15em 0.15em;
+    box-shadow: var(--shadow-auth-button-hover);
 }
 
 .btn:active {
     transform: translate(0.05em, 0.05em);
-    box-shadow: 0.05em 0.05em;
+    box-shadow: var(--shadow-auth-button-active);
 }

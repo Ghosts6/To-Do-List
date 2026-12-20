@@ -1,0 +1,194 @@
+:root {
+  /* The 16 names shared by all seven standard pages */
+  --main-bg-color: #000000;
+  --text-color: #00ff00;
+  --highlight-color: #00ff00;
+  --secondary-highlight: #ffffff;
+  --btn-bg-color: #000000;
+  --btn-border-color: #00ff00;
+  --btn-hover-color: #00ff00;
+  --ghost-color: #ffffff;
+  --ghost-border-highlight: #00ff00;
+  --input-bg-color: #333333;
+  --input-icon-color: #00ff00;
+  --social-bg-color: #00ff00;
+  --social-hover-bg-color: #008000;
+  --link-color: #00ff00;
+  --link-hover-color: #ffffff;
+  --overlay-gradient: linear-gradient(to right, #000000, #00ff00);
+
+  /* Home, Profile, Forgot and Reset */
+  --soft-blue: #00bfff;
+  --soft-blue-hover: #00bfff96;
+
+  /* Profile, Forgot and Reset */
+  --ghost-color-transparent: #ffffff50;
+
+  /* Profile only */
+  --error-red: #ff0000;
+  --error-hover-color: #e60000;
+
+  /* 500 only */
+  --main-color: #000000;
+  --stroke-color: #00ff00;
+  --ghost: #ffffff;
+  --ghost-highlight: #00ff00;
+
+  /* Direct colors and aliases as spelled in the page styles */
+  --surface-black: black;
+  --text-white: white;
+  --form-white: #fff;
+  --transparent: transparent;
+  --about-copy: #b0b0b0;
+  --task-hint: rgba(255, 255, 255, 0.7);
+  --task-label: rgba(255, 255, 255, 0.5);
+  --error-404-text: #dcdcdc;
+  --error-404-cursor: #008000;
+  --error-404-home: #004d00;
+  --error-404-home-border-hover: #006400;
+  --error-404-home-active: #003d00;
+  --error-500-subtitle: #f5f5f5;
+
+  /* Home phone frame, camera, screen and side-button artwork */
+  --phone-frame: rgb(40, 40, 40);
+  --phone-speaker: rgb(20, 20, 20);
+  --phone-camera: rgba(255, 255, 255, 0.048);
+  --phone-lens: rgba(0, 0, 255, 0.212);
+  --phone-screen-hover: #003d33;
+  --phone-screen: linear-gradient(to right bottom,
+    #003300, #002600, #001a00, #000d00, #000000, #001d1a, #002e26
+  );
+  --phone-side: linear-gradient(to right, #111111, #222222, #333333, #464646, #595959);
+
+  /* Particle canvas and browser metadata */
+  --particle-dot: #00ff00;
+  --particle-line: #00ff00;
+  --particle-stroke: #000000;
+  --particle-opacity: 0.5;
+  --particle-line-opacity: 0.4;
+  --mask-and-tile: #111313;
+  --browser-theme: #100f0f;
+  --manifest-theme: #ffffff;
+  --manifest-background: #ffffff;
+  --browserconfig-tile: #da532c;
+  --pinned-icon-fill: #000000;
+
+  /* Font stacks */
+  --font-body: Arial, sans-serif;
+  --font-section: 'Poppins', sans-serif;
+  --font-recovery: sans-serif;
+  --font-error-500: 'Encode Sans Semi Condensed', Verdana, sans-serif;
+
+  /* Font sizes */
+  --font-size-12px: 12px;
+  --font-size-14px: 14px;
+  --font-size-14-5px: 14.5px;
+  --font-size-15px: 15px;
+  --font-size-16px: 16px;
+  --font-size-18px: 18px;
+  --font-size-20px: 20px;
+  --font-size-24px: 24px;
+  --font-size-26px: 26px;
+  --font-size-28px: 28px;
+  --font-size-32px: 32px;
+  --font-size-60px: 60px;
+  --font-size-0-8em: 0.8em;
+  --font-size-0-9em: 0.9em;
+  --font-size-1em: 1em;
+  --font-size-0-9rem: 0.9rem;
+  --font-size-1rem: 1rem;
+  --font-size-1-1rem: 1.1rem;
+  --font-size-1-2rem: 1.2rem;
+  --font-size-1-3rem: 1.3rem;
+  --font-size-1-5rem: 1.5rem;
+  --font-size-1-8rem: 1.8rem;
+  --font-size-2rem: 2rem;
+  --font-size-2-5rem: 2.5rem;
+  --font-size-10rem: 10rem;
+
+  /* Weights, line heights and letter spacing */
+  --weight-100: 100;
+  --weight-200: 200;
+  --weight-400: 400;
+  --weight-500: 500;
+  --weight-600: 600;
+  --weight-700: 700;
+  --weight-900: 900;
+  --weight-bold: bold;
+  --weight-bolder: bolder;
+  --weight-lighter: lighter;
+  --line-1-5: 1.5;
+  --line-1-6: 1.6;
+  --line-1-8: 1.8;
+  --line-20px: 20px;
+  --line-35px: 35px;
+  --line-10rem: 10rem;
+  --tracking-tight: -1px;
+  --tracking-body: 0.5px;
+  --tracking-button: 1px;
+
+  /* All individual margin, padding and gap values */
+  --space-0: 0;
+  --space-0px: 0px;
+  --space-5: 5px;
+  --space-6: 6px;
+  --space-7: 7px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-15: 15px;
+  --space-20: 20px;
+  --space-30: 30px;
+  --space-40: 40px;
+  --space-45: 45px;
+  --space-50: 50px;
+  --space-100: 100px;
+  --space-150: 150px;
+  --space-negative-15: -15px;
+  --space-negative-50: -50px;
+  --space-5vh: 5vh;
+  --space-25vh: 25vh;
+  --space-negative-50vh: -50vh;
+  --space-0-6em: 0.6em;
+  --space-1-3em: 1.3em;
+  --space-auto: auto;
+
+  /* Corner radii and border widths */
+  --radius-2: 2px;
+  --radius-5: 5px;
+  --radius-8: 8px;
+  --radius-10: 10px;
+  --radius-15: 15px;
+  --radius-20: 20px;
+  --radius-25: 25px;
+  --radius-35: 35px;
+  --radius-auth-button: 0.4em;
+  --radius-round: 50%;
+  --radius-task-description: 0 0 5px 5px;
+  --border-1: 1px;
+  --border-2: 2px;
+  --border-3: 3px;
+  --border-4: 4px;
+  --border-5: 5px;
+
+  /* Original box shadows */
+  --shadow-action: 0 0 10px var(--highlight-color);
+  --shadow-phone: 2px 5px 15px rgba(0, 0, 0, 0.486);
+  --shadow-home-section: 0 5px 15px rgba(0, 0, 0, 0.1);
+  --shadow-benefits-image: 0 3px 10px rgba(0, 0, 0, 0.2);
+  --shadow-scroll-hover: 0 10px 20px rgba(0, 0, 0, 0.3);
+  --shadow-scroll-active: 0 5px 10px rgba(0, 0, 0, 0.2);
+  --shadow-tab-active: 0px 4px 15px rgba(0, 255, 0, 0.5);
+  --shadow-login-panel: 0 14px 28px rgba(0, 0, 0, 0.25), 0 10px 10px rgba(0, 0, 0, 0.22);
+  --shadow-auth-button: 0.1em 0.1em;
+  --shadow-auth-button-hover: 0.15em 0.15em;
+  --shadow-auth-button-active: 0.05em 0.05em;
+  --shadow-reset-input: 0 0 10px rgba(0, 255, 0, 0.5),
+    0 0 15px rgba(0, 255, 0, 0.5), 0 0 20px rgba(0, 255, 0, 0.5);
+  --shadow-reset-button-hover: 0 4px 15px rgba(0, 0, 0, 0.2);
+  --shadow-none: none;
+
+  /* Original text shadows */
+  --text-shadow-login-link: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  --text-shadow-recovery-arrow: 0 0 10px var(--main-bg-color);
+}

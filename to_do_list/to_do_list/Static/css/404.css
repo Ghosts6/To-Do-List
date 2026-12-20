@@ -1,5 +1,5 @@
 body {
-    background-color: black;
+    background-color: var(--surface-black);
     background-size: 100% 100%;
     background-attachment: fixed;
     position: absolute;
@@ -27,7 +27,7 @@ main {
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    gap: 15px;   
+    gap: var(--space-15);
 }
 
 .text {
@@ -42,9 +42,9 @@ main {
     top: 30%;
     transform: translate(-50%, -50%);
     position: relative;
-    border-right: 4px solid var(--blink-color, #008000);
-    font-size: 32px;
-    color: var(--text-color, #dcdcdc);
+    border-right: var(--border-4) solid var(--blink-color, var(--error-404-cursor));
+    font-size: var(--font-size-32px);
+    color: var(--error-404-text);
     text-align: center;
     white-space: nowrap;
     overflow: hidden;
@@ -57,8 +57,8 @@ main {
 }
 
 @keyframes blink {
-    0%, 100% {border-color: transparent;}
-    50% { border-color: var(--blink-color, #008000); } 
+    0%, 100% {border-color: var(--transparent);}
+    50% { border-color: var(--blink-color, var(--error-404-cursor)); }
 }
 
 
@@ -67,13 +67,13 @@ main {
     top: 40%;
     transform: translate(-50%, -50%);
     position: fixed;
-    padding: 10px 20px; 
-    border-radius: 15px;
-    border: 2px solid #006400; 
-    background-color: #004d00; 
-    color: #ffffff; 
-    font-size: 16px; 
-    font-weight: bold; 
+    padding: var(--space-10) var(--space-20);
+    border-radius: var(--radius-15);
+    border: var(--border-2) solid var(--error-404-home-border-hover);
+    background-color: var(--error-404-home);
+    color: var(--ghost-color);
+    font-size: var(--font-size-16px);
+    font-weight: var(--weight-bold);
     cursor: pointer; 
     text-align: center; 
     transition: background-color 0.3s, transform 0.2s; 
@@ -81,12 +81,12 @@ main {
 }
 
 .btn:hover {
-    background-color: #006400; 
-    color: #ffffff; 
+    background-color: var(--error-404-home-border-hover);
+    color: var(--ghost-color);
     transform: translate(-50%, -50%) scale(1.1);
 }
 
 .btn:active {
-    background-color: #003d00; 
+    background-color: var(--error-404-home-active);
     transform: translate(-50%, -50%) scale(1.05); 
 }

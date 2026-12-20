@@ -1,25 +1,3 @@
-:root {
-  --main-bg-color: #000000; 
-  --text-color: #00ff00;
-  --highlight-color: #00ff00; 
-  --secondary-highlight: #ffffff; 
-  --btn-bg-color: #000000;
-  --btn-border-color: #00ff00;
-  --btn-hover-color: #00ff00;
-  --ghost-color: #ffffff;
-  --ghost-color-transparent: #ffffff50;
-  --ghost-border-highlight: #00ff00;
-  --input-bg-color: #333333; 
-  --input-icon-color: #00ff00; 
-  --social-bg-color: #00ff00;
-  --social-hover-bg-color: #008000; 
-  --link-color: #00ff00; 
-  --link-hover-color: #ffffff; 
-  --overlay-gradient: linear-gradient(to right, #000000, #00ff00); 
-  --soft-blue: #00bfff;
-  --soft-blue-hover: #00bfff96;
-}
-
 html {
   scroll-behavior: smooth;
 }
@@ -32,7 +10,7 @@ body {
   margin: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-body);
   color: var(--text-color);
 }
 
@@ -46,8 +24,8 @@ body {
 
 ::-webkit-scrollbar-thumb {
   background-color: var(--highlight-color); 
-  border-radius: 10px; 
-  border: 2px solid var(--main-bg-color); 
+  border-radius: var(--radius-10);
+  border: var(--border-2) solid var(--main-bg-color);
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -77,10 +55,10 @@ main {
     top: 50%;
     transform: translate(-50%, -50%);
     width: 450px;
-    padding: 20px;
-    border: 1px solid var(--btn-border-color); 
+    padding: var(--space-20);
+    border: var(--border-1) solid var(--btn-border-color);
     background-color: var(--ghost-color-transparent); 
-    border-radius: 15px;
+    border-radius: var(--radius-15);
     position: fixed;
     text-align: center;
     display: flex;
@@ -89,9 +67,9 @@ main {
 }
 
 main h1 {
-    font-family: sans-serif;
-    font-weight: bolder;
-    font-size: 24px;
+    font-family: var(--font-recovery);
+    font-weight: var(--weight-bolder);
+    font-size: var(--font-size-24px);
     color: var(--text-color);
     display: flex;
     align-items: center;
@@ -99,7 +77,7 @@ main h1 {
 }
 
 main h1 i {
-    margin-right: 10px;
+    margin-right: var(--space-10);
     color: var(--secondary-highlight); 
     transition: color 0.3s ease, transform 0.3s ease;
 }
@@ -111,13 +89,13 @@ main h1:hover i {
 
 
 main h2 {
-    font-family: sans-serif;
-    font-size: 18px;
+    font-family: var(--font-recovery);
+    font-size: var(--font-size-18px);
     color: var(--secondary-highlight); ;
 }
 
 main img.reset-logo {
-    margin: 20px 0;
+    margin: var(--space-20) 0;
     width: 100px;
     height: auto;
 }
@@ -125,12 +103,12 @@ main img.reset-logo {
 main input[type="password"],
 main input[type="text"] {
     width: 80%;
-    padding: 10px;
-    margin: 10px 0;
+    padding: var(--space-10);
+    margin: var(--space-10) 0;
     background-color: var(--input-bg-color);
     color: var(--text-color);
-    border: 1px solid var(--btn-border-color);
-    border-radius: 5px;
+    border: var(--border-1) solid var(--btn-border-color);
+    border-radius: var(--radius-5);
 }
 
 main input[type="password"]:hover,
@@ -138,32 +116,32 @@ main input[type="password"]:focus,
 main input[type="text"]:hover,
 main input[type="text"]:focus {
     border-color: var(--input-icon-color);
-    box-shadow: 0 0 10px rgba(0, 255, 0, 0.5), 0 0 15px rgba(0, 255, 0, 0.5), 0 0 20px rgba(0, 255, 0, 0.5);
+    box-shadow: var(--shadow-reset-input);
 }
 
 main .btn {
     width: 80%;
-    padding: 10px;
-    margin: 20px 0;
+    padding: var(--space-10);
+    margin: var(--space-20) 0;
     background-color: var(--btn-bg-color);
     color: var(--ghost-color);
-    border: 1px solid var(--btn-border-color);
-    border-radius: 5px;
+    border: var(--border-1) solid var(--btn-border-color);
+    border-radius: var(--radius-5);
     cursor: pointer;
-    font-size: 16px;
+    font-size: var(--font-size-16px);
 }
 
 main .btn:hover {
     color: var(--secondary-highlight);
     background-color: var(--btn-hover-color);
     transform: translateY(-3px);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-reset-button-hover);
 }
 
 main .back-to-login {
     text-decoration: none;
     color: var(--secondary-highlight); ;
-    font-size: 14px;
+    font-size: var(--font-size-14px);
 }
 
 main .back-to-login span {

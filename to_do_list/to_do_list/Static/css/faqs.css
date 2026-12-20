@@ -1,22 +1,3 @@
-:root {
-  --main-bg-color: #000000; 
-  --text-color: #00ff00;
-  --highlight-color: #00ff00; 
-  --secondary-highlight: #ffffff; 
-  --btn-bg-color: #000000;
-  --btn-border-color: #00ff00;
-  --btn-hover-color: #00ff00;
-  --ghost-color: #ffffff;
-  --ghost-border-highlight: #00ff00;
-  --input-bg-color: #333333; 
-  --input-icon-color: #00ff00; 
-  --social-bg-color: #00ff00;
-  --social-hover-bg-color: #008000; 
-  --link-color: #00ff00; 
-  --link-hover-color: #ffffff; 
-  --overlay-gradient: linear-gradient(to right, #000000, #00ff00); 
-}
-
 body {
   background: var(--main-bg-color);
   background-size: cover;
@@ -25,7 +6,7 @@ body {
   margin: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-body);
   color: var(--text-color);
 }
 
@@ -41,10 +22,10 @@ body {
 .top-bar {
     display: flex;
     justify-content: end;
-    margin-right: 5vh;
+    margin-right: var(--space-5vh);
     align-items: center;
-    gap: 20px;
-    padding: 10px;
+    gap: var(--space-20);
+    padding: var(--space-10);
     background-color: var(--main-bg-color);
 }
 
@@ -58,25 +39,25 @@ body {
 
 .logo-title img {
     width: 40px;
-    margin-right: 10px;
+    margin-right: var(--space-10);
     cursor: pointer;
 }
 
 .logo-title h2 {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: var(--font-size-1-5rem);
     color: var(--highlight-color);
 }
 
 .nav-links {
     display: flex;
-    gap: 20px;
+    gap: var(--space-20);
 }
 
 .nav-links a {
     color: var(--link-color);
     text-decoration: none;
-    font-size: 1rem;
+    font-size: var(--font-size-1rem);
     transition: color 0.3s; 
 }
 
@@ -93,8 +74,8 @@ body {
 .logout-btn,
 .login-btn {
     background-color: var(--btn-bg-color);
-    border: 1px solid var(--btn-border-color);
-    padding: 5px 15px;
+    border: var(--border-1) solid var(--btn-border-color);
+    padding: var(--space-5) var(--space-15);
     color: var(--text-color);
     cursor: pointer;
     transition: background-color 0.3s, color 0.3s; 
@@ -111,7 +92,7 @@ body {
     background-color: var(--highlight-color); 
     border-color: var(--ghost-border-highlight); 
     color: var(--ghost-color); 
-    box-shadow: 0 0 10px var(--highlight-color);
+    box-shadow: var(--shadow-action);
     transform: scale(0.98); 
 }
 
@@ -123,8 +104,8 @@ main {
     width: 800px;
     height: 600px;
     background-color: var(--main-bg-color); 
-    border-radius: 15px;
-    border: 2px solid var(--btn-border-color); 
+    border-radius: var(--radius-15);
+    border: var(--border-2) solid var(--btn-border-color);
     display: flex;
     justify-content: center;
     align-items: flex-start;
@@ -141,19 +122,19 @@ main {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    margin-bottom: 50px;
-    gap: 10px;
+    margin-bottom: var(--space-50);
+    gap: var(--space-10);
     white-space: nowrap;
 }
 
 main i {
-    font-size: 26px;
+    font-size: var(--font-size-26px);
     color: var(--highlight-color); 
 }
 
 main h1 {
-    font-size: 24px;
-    font-weight: lighter;
+    font-size: var(--font-size-24px);
+    font-weight: var(--weight-lighter);
     text-align: right;
     color: var(--text-color);
     margin: 0;
@@ -164,7 +145,7 @@ main h1 {
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 40px;
+    gap: var(--space-40);
     align-items: center;
 }
 
@@ -172,9 +153,9 @@ main h1 {
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 40px;
+    gap: var(--space-40);
     align-items: center;
-    margin-top: 100px;
+    margin-top: var(--space-100);
 }
 
 .faq-container {
@@ -182,31 +163,31 @@ main h1 {
     width: 700px;
     max-width: 80%;
     height: 30px;
-    padding: 8px 20px;
+    padding: var(--space-8) var(--space-20);
     border: none;
-    border-radius: 15px;
+    border-radius: var(--radius-15);
     background-color: var(--input-bg-color); 
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    margin-bottom: 50px;
+    gap: var(--space-5);
+    margin-bottom: var(--space-50);
 }
 
 .faq-container h2,
 .faq-container p {
     color: var(--text-color); 
-    font-size: 16px;
-    font-weight: lighter;
-    margin-top: 5px;
-    margin-right: 50px;
+    font-size: var(--font-size-16px);
+    font-weight: var(--weight-lighter);
+    margin-top: var(--space-5);
+    margin-right: var(--space-50);
 }
 
 .faq-container p {
-    font-size: 14px;
+    font-size: var(--font-size-14px);
 }
 
 .faq-container i {
-    font-size: 18px;
+    font-size: var(--font-size-18px);
     cursor: pointer;
     text-align: right;
     color: var(--input-icon-color); 
