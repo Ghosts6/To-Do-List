@@ -1,84 +1,67 @@
+{% extends "account.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-    <link rel="stylesheet" href="{% static 'css/login.css'%}">
-    <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-dark@4/dark.css" rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'fav/favicon-32x32.png'%}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'fav/favicon-16x16.png'%}">
-    <link rel="manifest" href="{% static 'fav/site.webmanifest'%}">
-    <link rel="mask-icon" href="{% static 'fav/safari-pinned-tab.svg'%}" color="#111313">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="msapplication-TileColor" content="#111313">
-    <meta name="theme-color" content="#100f0f">
-    <title>Login & sining</title>
-</head>
-<body>
-    <main>
-        <div id="particles-js"></div>
-        <div class="container" id="container" data-next-url="{{ next_url }}">
-            <div class="form-container sign-up-container">
-                <form action="{% url 'signup_api' %}" method="post" id="signUpForm">
-                    {% csrf_token %}
-                    <h1>Create Account</h1>
-                    <span>or use your email for registration</span>
-                    <div class="input-container">
-                        <input type="text" name="username" placeholder="Username" required />
-                    </div>
-                    <div class="input-container">
-                        <input type="email" name="email" placeholder="Email" required />
-                    </div>
-                    <div class="input-container">
-                        <input type="password" name="password" placeholder="Password" id="passwordSignup" required />
-                        <i class="fas fa-lock" id="S-lock"></i>
-                    </div>
-                    <div class="input-container">
-                        <input type="password" name="password_confirm" placeholder="Confirm Password" id="confirmPasswordSignup" required />
-                        <i class="fas fa-lock" id="C-lock"></i>
-                    </div>
-                    <input type="text" name="gender" class="gender" placeholder="gender" />
-                    <button class="btn" id="S-btn" type="submit">Sign Up</button>
-                </form>
+
+{% block title %}Login &amp; sign up · ToDoList{% endblock %}
+{% block styles %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/login.css' %}">
+{% endblock %}
+{% block scripts %}{{ block.super }}
+<script defer src="{% static 'js/login.js' %}"></script>
+{% endblock %}
+
+{% block account %}
+<div class="container panel-surface" id="container" data-next-url="{{ next_url }}">
+    <div class="form-container sign-in-container">
+        <form action="{% url 'login_api' %}" method="post" id="loginForm">
+            {% csrf_token %}
+            <div>
+                <h1>Login</h1>
+                <p>Use your account to manage your tasks.</p>
             </div>
-            <div class="form-container sign-in-container">
-                <form action="{% url 'login_api' %}" method="post" id="loginForm">
-                    {% csrf_token %}
-                    <h1>Login</h1>
-                    <span>or use your account</span>
-                    <div class="input-container">
-                        <input type="text" name="username" placeholder="Username" required />
-                    </div>
-                    <div class="input-container">
-                        <input type="password" name="password" placeholder="Password" id="loginPassword" required />
-                        <i class="fas fa-lock" id="L-lock"></i>
-                    </div>
-                    <input type="text" name="gender" class="gender" placeholder="gender" />
-                    <a href="../forgot">Forgot your password?</a>
-                    <button class="btn" id="L-btn" type="submit">Login</button>
-                </form>
+            <label class="field">Username
+                <input class="input" type="text" name="username" placeholder="Username" autocomplete="username" required>
+            </label>
+            {% include "includes/password.html" with field_name="password" field_id="loginPassword" label="Password" lock_id="L-lock" autocomplete="current-password" %}
+            <input type="text" name="gender" class="gender" placeholder="gender" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <a class="account-link" href="{% url 'forgot' %}">Forgot your password?</a>
+            <button class="btn" id="L-btn" type="submit">Login <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        </form>
+    </div>
+    <div class="form-container sign-up-container" hidden>
+        <form action="{% url 'signup_api' %}" method="post" id="signUpForm">
+            {% csrf_token %}
+            <div>
+                <h1>Create Account</h1>
+                <p>Use your email to register.</p>
             </div>
-            <div class="overlay-container">
-                <div class="overlay">
-                    <div class="overlay-panel overlay-left">
-                        <h1>Welcome Back!</h1>
-                        <p>Please login with your credentials</p>
-                        <button class="Lghost" id="signIn">Login</button>
-                    </div>
-                    <div class="overlay-panel overlay-right">
-                        <h1>Hello, Friend!</h1>
-                        <p>Enter your details to start your journey with us</p>
-                        <button class="Sghost" id="signUp">Sign Up</button>
-                    </div>
-                </div>
+            <label class="field">Username
+                <input class="input" type="text" name="username" placeholder="Username" maxlength="150" autocomplete="username" required>
+            </label>
+            <label class="field">Email
+                <input class="input" type="email" name="email" placeholder="Email" autocomplete="email" required>
+            </label>
+            {% include "includes/password.html" with field_name="password" field_id="passwordSignup" label="Password" lock_id="S-lock" %}
+            <p class="form-hint">Use at least 8 characters, including a letter.</p>
+            {% include "includes/password.html" with field_name="password_confirm" field_id="confirmPasswordSignup" label="Confirm Password" lock_id="C-lock" %}
+            <input type="text" name="gender" class="gender" placeholder="gender" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button class="btn" id="S-btn" type="submit">Sign Up <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        </form>
+    </div>
+    <div class="overlay-container">
+        <div class="overlay">
+            <div class="overlay-panel overlay-left" hidden>
+                <i class="fas fa-list-check" aria-hidden="true"></i>
+                <h2>Welcome Back!</h2>
+                <p>Already have an account? Log in with your credentials.</p>
+                <button class="btn btn-outline Lghost" id="signIn" type="button">Login</button>
+            </div>
+            <div class="overlay-panel overlay-right">
+                <i class="fas fa-list-check" aria-hidden="true"></i>
+                <h2>Hello, Friend!</h2>
+                <p>Create your account to start organizing your tasks.</p>
+                <button class="btn btn-outline Sghost" id="signUp" type="button">Sign Up</button>
             </div>
         </div>
-    </main>
-    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
-    <script src="{% static 'js/particles.js' %}"></script>
-    <script src="{% static 'js/login.js'%}"></script>
-</body>
-</html>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+<link rel="stylesheet" href="{% static 'css/account.css' %}">
+{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/account.js' %}"></script>{% endblock %}
+
+{% block header %}
+<header class="wrap account-header">
+    {% include "includes/brand.html" %}
+    <a href="{% url 'home' %}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Home</a>
+</header>
+{% endblock %}
+
+{% block content %}
+<main class="account-main wrap">
+    {% block account %}{% endblock %}
+</main>
+{% endblock %}
