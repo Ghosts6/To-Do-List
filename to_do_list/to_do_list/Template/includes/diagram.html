@@ -1,0 +1,5 @@
+{% load static %}
+<button type="button" class="diagram" aria-label="Enlarge diagram for {{ title }}" aria-haspopup="dialog">
+    <img src="{% static image %}" class="container-img" alt="{{ title }}" loading="lazy">
+    <span><i class="fas fa-expand" aria-hidden="true"></i> Enlarge</span>
+</button>

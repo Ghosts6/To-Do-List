@@ -1,146 +1,121 @@
+{% extends "site.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-    <link rel="stylesheet" href="{% static 'css/about_app.css'%}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'fav/favicon-32x32.png'%}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'fav/favicon-16x16.png'%}">
-    <link rel="manifest" href="{% static 'fav/site.webmanifest'%}">
-    <link rel="mask-icon" href="{% static 'fav/safari-pinned-tab.svg'%}" color="#111313">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="msapplication-TileColor" content="#111313">
-    <meta name="theme-color" content="#100f0f">
-    <title>About To-Do App</title>
-</head>
-<body>
-   <div id="particles-js"></div>
-    <header class="top-bar">
-        <div class="logo-title">
-            <a href="{% url 'home' %}">
-                <img src="{% static 'img/logo.png' %}" alt="Logo">
-            </a>
-            <h2>ToDoList</h2>
+
+{% block title %}About the App · ToDoList{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/about_app.css' %}">{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/about_app.js' %}"></script>{% endblock %}
+
+{% block content %}
+<main id="main" class="wrap">
+    <section class="tech-stack">
+        <div class="tech-title page-heading">
+            <span class="eyebrow">About App</span>
+            <h1><i class="fas fa-tools" aria-hidden="true"></i> Tech Stack</h1>
+            <p>ToDoList is a Django project by ghosts6. It brings task management, user accounts, password recovery and FAQs together in one web app.</p>
         </div>
-        <nav class="nav-links">
-            <a href="{% url 'home' %}">Home</a>
-            <a href="{% url 'faqs' %}">FAQs</a>
-            <a href="{% url 'profile' %}">Profile</a>
-            <a href="{% url 'about_app' %}">About App</a>
-        </nav>
-        <div id="login-status">
-            <button id="login-button" class="login-btn" type="button">Log In</button>
-        </div>
-    </header>
-    <main>
-        <section class="tech-stack">
-            <div class="tech-title">
-                <i class="fas fa-tools"></i>
-                <h1>Tech Stack :</h1>
-            </div>
-            <h3>The To-Do List Application is a task management tool built with Django. It features a robust backend with REST API and ORM, and a user-friendly frontend using HTML, CSS, and JavaScript. Manage tasks, authenticate users, reset passwords, and access FAQs with ease.</h3>
-            <div class="backend">
-                <h2>Backend:</h2>
+        <div class="stack-groups">
+            <div class="backend panel-surface">
+                <h2>Backend</h2>
                 <div class="backend-icons">
-                    <img src="{% static 'img/python.png' %}" alt="python">
+                    <img src="{% static 'img/python.png' %}" alt="Python">
                     <img src="{% static 'img/django.png' %}" alt="Django">
                     <img src="{% static 'img/Django REST.png' %}" alt="Django REST Framework">
                     <img src="{% static 'img/postgresql.png' %}" alt="PostgreSQL">
                 </div>
+                <p>The app uses Python, Django and SQLite. The original project diagrams also show Django REST Framework and PostgreSQL.</p>
             </div>
-            <div class="frontend">
-                <h2>Frontend:</h2>
+            <div class="frontend panel-surface">
+                <h2>Frontend</h2>
                 <div class="frontend-icons">
                     <img src="{% static 'img/html.png' %}" alt="HTML">
                     <img src="{% static 'img/css.png' %}" alt="CSS">
                     <img src="{% static 'img/javascript.png' %}" alt="JavaScript">
                 </div>
+                <p>Django templates provide the HTML. CSS handles layout and animation, and JavaScript updates tasks and accounts through JSON endpoints.</p>
             </div>
-        </section>
-        <section class="api-containers">
-            <div class="container overall">
-                <div class="container-title">
-                    <i class="fas fa-cogs"></i> 
-                    <h2>Full Stack Interaction :</h2>
-                </div>
-                <h3>The overall architecture includes the frontend (HTML/CSS/JavaScript) communicating with the Django API backend, which handles business logic and interacts with the PostgreSQL database.</h3>
+        </div>
+    </section>
+    <section class="api-containers" aria-label="Project diagrams">
+        <article class="container overall panel-surface">
+            <div>
+                <h2 class="container-title"><i class="fas fa-cogs" aria-hidden="true"></i> Full Stack Interaction</h2>
+                <p>The browser sends a request to Django, which reads or updates the database and returns a page or a JSON response.</p>
                 <ul>
-                    <li>Frontend: HTML/CSS/JavaScript interface for user interaction.</li>
-                    <li>Backend: Django views/APIs interacting with DRF.</li>
-                    <li>Database: PostgreSQL holding user data, tasks, FAQs, and authentication tokens.</li>
+                    <li>HTML, CSS and JavaScript provide the interface.</li>
+                    <li>Django views process requests.</li>
+                    <li>The database stores users, tasks and FAQs.</li>
                 </ul>
-                <h4>Key Connections:</h4>
+                <h3>Key connections</h3>
                 <ul>
-                    <li>Frontend communicates with the API via AJAX or form submission.</li>
-                    <li>Backend handles requests, applies business logic, and interacts with the database.</li>
-                    <li>Data is persisted in the PostgreSQL database.</li>
+                    <li>Forms and Fetch send requests.</li>
+                    <li>The Django ORM handles database access.</li>
+                    <li>GitHub Actions runs the Django test suite.</li>
                 </ul>
-                <img src="{% static 'img/Overall_System_Diagram.png' %}" class="container-img" alt="Full Stack Interaction">
             </div>
-            <div class="container authentication">
-                <div class="container-title">
-                    <i class="fas fa-user-lock"></i> 
-                    <h2>User Authentication API :</h2>
-                </div>
-                <h3>This API handles user authentication, including signing up, logging in, and password reset.</h3>
+            {% include "includes/diagram.html" with image="img/Overall_System_Diagram.png" title="Full stack interaction" %}
+        </article>
+        <article class="container authentication panel-surface">
+            <div>
+                <h2 class="container-title"><i class="fas fa-user-lock" aria-hidden="true"></i> User Authentication API</h2>
+                <p>Users can sign up, log in and request a password reset.</p>
                 <ul>
-                    <li>Frontend: Login form and signup form.</li>
-                    <li>Backend: API endpoints for authentication and user management.</li>
-                    <li>Database: User data, tokens, and profiles stored in PostgreSQL.</li>
+                    <li>Login and registration share a page.</li>
+                    <li>Django authenticates users and manages sessions.</li>
+                    <li>Each user has a profile.</li>
                 </ul>
-                <h4>Key Connections:</h4>
+                <h3>Key connections</h3>
                 <ul>
-                    <li>User inputs credentials in UI.</li>
-                    <li>Backend authenticates against user data in PostgreSQL.</li>
-                    <li>Password reset tokens are generated and stored.</li>
+                    <li>Forms send account details to the server.</li>
+                    <li>A session identifies the signed-in user.</li>
+                    <li>A reset link lets the user set a new password.</li>
                 </ul>
-                <img src="{% static 'img/User_Authentication_API.png' %}" class="container-img" alt="User Authentication">
             </div>
-            <div class="container faq">
-                <div class="container-title">
-                    <i class="fas fa-question-circle"></i>
-                    <h2>FAQ Management API :</h2>
-                </div>
-                <h3>The FAQ API provides a list of frequently asked questions. The backend serves the data from the FAQ model using Django ORM and DRF.</h3>
+            {% include "includes/diagram.html" with image="img/User_Authentication_API.png" title="User authentication" %}
+        </article>
+        <article class="container faq panel-surface">
+            <div>
+                <h2 class="container-title"><i class="fas fa-question-circle" aria-hidden="true"></i> FAQ Management API</h2>
+                <p>The FAQ page presents questions and answers stored through the Django admin.</p>
                 <ul>
-                    <li>Frontend: User interface to display FAQs.</li>
-                    <li>Backend: Django views serve FAQ data.</li>
-                    <li>Database: FAQ data storage and retrieval.</li>
+                    <li>The page includes a searchable list.</li>
+                    <li>A Django view returns the questions.</li>
+                    <li>The FAQ model pairs each question with its answer.</li>
                 </ul>
-                <h4>Key Connections:</h4>
+                <h3>Key connections</h3>
                 <ul>
-                    <li>Frontend requests FAQ data.</li>
-                    <li>Backend responds with FAQ data.</li>
-                    <li>Frontend displays the FAQ list.</li>
+                    <li>The browser requests FAQ data.</li>
+                    <li>The API sends a JSON list.</li>
+                    <li>Each question expands to reveal its answer.</li>
                 </ul>
-                <img src="{% static 'img/FAQ_API.png' %}" class="container-img" alt="FAQ Management">
             </div>
-            <div class="container task">
-                <div class="container-title">
-                    <i class="fas fa-tasks"></i> 
-                    <h2>Task Management API :</h2>
-                </div>
-                <h3>The task management API handles CRUD operations for tasks in the to-do list.</h3>
+            {% include "includes/diagram.html" with image="img/FAQ_API.png" title="FAQ management" %}
+        </article>
+        <article class="container task panel-surface">
+            <div>
+                <h2 class="container-title"><i class="fas fa-tasks" aria-hidden="true"></i> Task Management API</h2>
+                <p>Users create, view, update and delete tasks, grouped into six categories.</p>
                 <ul>
-                    <li>Frontend: Form submission to create or update tasks.</li>
-                    <li>Backend: Django API views handling POST, PUT, DELETE requests.</li>
-                    <li>Database: Tables like Task, User, and associations.</li>
+                    <li>The task form collects a title, category and description.</li>
+                    <li>JSON requests carry task changes.</li>
+                    <li>Every task belongs to one user.</li>
                 </ul>
-                <h4>Key Connections:</h4>
+                <h3>Key connections</h3>
                 <ul>
-                    <li>User inputs tasks via UI.</li>
-                    <li>Backend API processes input and interacts with PostgreSQL.</li>
-                    <li>Frontend renders updated task list.</li>
+                    <li>Home and Profile use the same creation form.</li>
+                    <li>The API reads and updates the current user’s tasks.</li>
+                    <li>Profile displays active tasks and updates totals.</li>
                 </ul>
-                <img src="{% static 'img/Task_Management_API.png' %}" class="container-img" alt="Task Management">
             </div>
-        </section>
-    </main>
-    <button id="scrollToTopButton" onclick="scrollToTop()"><i class="fas fa-arrow-up"></i></button>
-    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
-    <script src="{% static 'js/particles.js' %}"></script>
-    <script src="{% static 'js/about_app.js'%}"></script>
-</body>
-</html>
+            {% include "includes/diagram.html" with image="img/Task_Management_API.png" title="Task management" %}
+        </article>
+    </section>
+    <dialog id="diagram-preview" aria-labelledby="diagram-title" class="panel-surface">
+        <form method="dialog">
+            <h2 id="diagram-title"></h2>
+            <button type="submit" class="icon-btn" aria-label="Close diagram"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+        </form>
+        <div class="diagram-scroll" tabindex="0"></div>
+    </dialog>
+</main>
+{% include "includes/back_to_top.html" %}
+{% endblock %}

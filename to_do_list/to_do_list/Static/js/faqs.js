@@ -1,120 +1,69 @@
-document.addEventListener('DOMContentLoaded', function() {
-    function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let i = 0; i < cookies.length; i++) {
-                const cookie = cookies[i].trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
-                }
-            }
+(() => {
+    const container = document.getElementById('faqContainer');
+    const search = document.getElementById('faq-search');
+    const status = document.getElementById('faq-status');
+    const empty = document.querySelector('.faq-empty');
+
+    function showEmpty(message, label, action) {
+        empty.querySelector('p').textContent = message;
+        const button = empty.querySelector('button');
+        button.textContent = label;
+        button.onclick = action;
+        empty.hidden = false;
+        status.textContent = message;
+    }
+
+    function filterQuestions() {
+        const query = search.value.trim().toLowerCase();
+        let count = 0;
+        for (const item of container.children) {
+            item.hidden = !item.textContent.toLowerCase().includes(query);
+            if (!item.hidden) count++;
         }
-        return cookieValue;
+        empty.hidden = true;
+        status.textContent = count + (count === 1 ? ' question' : ' questions');
+        if (!count) {
+            showEmpty('No matching questions. Try another search.', 'Clear search', () => {
+                search.value = '';
+                filterQuestions();
+                search.focus();
+            });
+        }
     }
 
-    function fetchFaqs() {
-        fetch('/faqs_api/')
-            .then(response => response.json())
-            .then(data => {
-                const faqs = data.faqs;
-                const faqContainer = document.getElementById('faqContainer');
-                faqContainer.innerHTML = ''; 
-
-                faqs.forEach(faq => {
-                    const faqDiv = document.createElement('div');
-                    faqDiv.classList.add('faq-container'); 
-
-                    const questionDiv = document.createElement('div');
-                    questionDiv.classList.add('question');
-                    faqDiv.appendChild(questionDiv);
-
-                    const questionHeader = document.createElement('h2');
-                    questionHeader.textContent = faq.question;
-                    questionDiv.appendChild(questionHeader);
-
-                    const answerDiv = document.createElement('div');
-                    answerDiv.classList.add('answer');
-                    answerDiv.style.display = 'none';
-                    faqDiv.appendChild(answerDiv);
-
-                    const answerParagraph = document.createElement('p');
-                    answerParagraph.textContent = faq.answer;
-                    answerDiv.appendChild(answerParagraph);
-
-                    const toggleIcon = document.createElement('i');
-                    toggleIcon.classList.add('fas', 'fa-plus-circle', 'toggle-answer');
-                    faqDiv.appendChild(toggleIcon);
-
-                    faqContainer.appendChild(faqDiv);
-
-                    toggleIcon.addEventListener('click', function() {
-                        if (answerDiv.style.display === "block") {
-                            answerDiv.style.display = "none";
-                            toggleIcon.classList.replace('fa-minus-circle', 'fa-plus-circle');
-                        } else {
-                            answerDiv.style.display = "block";
-                            toggleIcon.classList.replace('fa-plus-circle', 'fa-minus-circle');
-                        }
-                    });
+    async function fetchFaqs() {
+        container.setAttribute('aria-busy', 'true');
+        empty.hidden = true;
+        search.disabled = true;
+        try {
+            const { faqs } = await Todo.request('/faqs_api/');
+            container.replaceChildren();
+            faqs.forEach((faq, index) => {
+                const item = document.getElementById('faq-item').content.cloneNode(true);
+                const button = item.querySelector('.question');
+                const answer = item.querySelector('.answer');
+                button.querySelector('span').textContent = faq.question;
+                answer.id = 'answer-' + index;
+                answer.querySelector('p').textContent = faq.answer;
+                button.setAttribute('aria-controls', answer.id);
+                button.addEventListener('click', () => {
+                    answer.hidden = !answer.hidden;
+                    button.setAttribute('aria-expanded', String(!answer.hidden));
+                    button.querySelector('i').className = answer.hidden
+                        ? 'fas fa-plus-circle toggle-answer' : 'fas fa-minus-circle toggle-answer';
                 });
-
-                if (faqs.length === 0) {
-                    console.log("No FAQ items found.");
-                }
-            })
-            .catch(error => console.error('Error:', error));
+                container.append(item);
+            });
+            search.disabled = false;
+            filterQuestions();
+        } catch (error) {
+            container.replaceChildren();
+            showEmpty(error.message, 'Try again', fetchFaqs);
+        } finally {
+            container.setAttribute('aria-busy', 'false');
+        }
     }
 
+    search.addEventListener('input', filterQuestions);
     fetchFaqs();
-
-    function checkAuthenticated() {
-        fetch('/check_authenticated/')
-            .then(response => response.json())
-            .then(data => {
-                if (data.is_authenticated) {
-                    fetch('/get_user_profile/')
-                        .then(response => response.json())
-                        .then(userData => {
-                            const loginStatusDiv = document.getElementById('login-status');
-                            loginStatusDiv.innerHTML = `
-                                <div class="username-logout">
-                                    <span>Welcome:${userData.username}</span>
-                                    <button class="logout-btn" id="logout-button">Log Out</button>
-                                </div>`;
-                            document.getElementById('logout-button').addEventListener('click', handleLogout);
-                        });
-                } else {
-                    const loginButton = document.getElementById('login-button');
-                    loginButton.innerText = 'Log In';
-                    loginButton.addEventListener('click', function() {
-                        window.location.href = "../login";
-                    });
-                }
-            })
-            .catch(error => console.error('Error:', error));
-    }
-
-    function handleLogout() {
-        fetch("/logout/", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": getCookie("csrftoken")
-            }
-        })
-        .then(response => {
-            if (response.ok) {
-                window.location.href = "../home";
-            } else {
-                console.error("Logout failed");
-            }
-        })
-        .catch(error => {
-            console.error("Error:", error);
-        });
-    }
-
-    checkAuthenticated();
-});
+})();
