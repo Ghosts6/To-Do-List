@@ -1,145 +1,98 @@
+{% extends "site.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.0.0/css/all.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-dark@4/dark.css" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-    <link rel="stylesheet" href="{% static 'css/home.css'%}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'fav/favicon-32x32.png'%}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'fav/favicon-16x16.png'%}">
-    <link rel="manifest" href="{% static 'fav/site.webmanifest'%}">
-    <link rel="mask-icon" href="{% static 'fav/safari-pinned-tab.svg'%}" color="#111313">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="msapplication-TileColor" content="#111313">
-    <meta name="theme-color" content="#100f0f">
-    <title>To Do List</title>
-</head>
-<body>
-   <div id="particles-js"></div>
-    <header class="top-bar">
-        <div class="logo-title">
-            <a href="{% url 'home' %}">
-                <img src="{% static 'img/logo.png' %}" alt="Logo">
-            </a>
-            <h2>ToDoList</h2>
-        </div>
-        <nav class="nav-links">
-            <a href="{% url 'home' %}">Home</a>
-            <a href="{% url 'faqs' %}">FAQs</a>
-            <a href="{% url 'profile' %}">Profile</a>
-            <a href="{% url 'about_app' %}">About App</a>
-        </nav>
-        <div id="login-status">
-            <button id="login-button" class="login-btn" type="button">Log In</button>
-        </div>
-    </header>
-    <main>
-        <div class="intro">
-            <div class="intro-content">
-                <div class="intro-typing">To Do List project by ghosts6 :</div>
-                <div class="intro-FadeInBottom">
-                    <span>Welcome to the To-Do List App! This project allows users to manage tasks with features for user authentication, task management, and more. It’s built with Django and includes automated testing with GitHub Actions.</span>
-                </div>
-                <div class="icon-container">
-                    <a href="https://github.com/Ghosts6/" target="_blank">
-                        <i class="fab fa-github icon" alt="github"></i>
-                    </a>
-                    <a href="https://kiarashbashokian.com/" target="_blank">
-                        <i class="fas fa-globe icon" alt="personal website"></i>
-                    </a>
-                </div>
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+{% block scripts %}
+<script defer src="{% static 'js/task_form.js' %}"></script>
+<script defer src="{% static 'js/home.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<main id="main">
+    <section class="intro wrap" aria-labelledby="hero-heading">
+        <div class="intro-content">
+            <div class="eyebrow"><span class="intro-typing">To Do List by ghosts6</span></div>
+            <h1 id="hero-heading">Your day,<br><span>organized.</span></h1>
+            <p class="intro-FadeInBottom">
+                Turn a busy day into a clear list. Organize tasks by category, track progress, and pick up where you left off.
+            </p>
+            <div class="hero-actions">
+                <a class="btn" href="#task"><i class="fas fa-plus" aria-hidden="true"></i> Create a task</a>
+                <a class="btn btn-outline" href="{% url 'profile' %}">My tasks <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
             </div>
+            <div class="icon-container">
+                <a href="https://github.com/Ghosts6/" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-github icon" aria-hidden="true"></i> GitHub
+                </a>
+                <span aria-hidden="true"></span>
+                <a href="https://kiarashbashokian.com/" target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-globe icon" aria-hidden="true"></i> Website
+                </a>
+            </div>
+        </div>
+        <div class="phones">
             <div class="card left-card">
                 <div class="card-int">
                     <div class="image-text">
-                    <img src="{% static 'img/logo.png' %}" alt="Sample" class="card-image">
-                    <div class="text">Welcome
-                        <span class="hidden">To the ToDoList App</span>
-                    </div>
+                        <div class="logo-orbit">
+                            <img src="{% static 'img/logo.png' %}" alt="" width="112" height="112" class="card-image">
+                        </div>
+                        <div class="text">Welcome<span class="hidden">To the ToDoList App</span></div>
                     </div>
                 </div>
-                <div class="top">
-                    <div class="camera">
-                    <div class="int"></div>
-                    </div>
-                    <div class="speaker"></div>
-                </div>
+                {% include "includes/phone_top.html" %}
             </div>
             <div class="card right-card">
                 <div class="card-int">
                     <div class="todo-list">
-                    <div class="text">To Do List:
-                        <span class="hidden">For create task click on start button</span>
-                    </div>
-                    <button class="start-btn" onclick="scrollToDiv()">Start</button>
+                        <div class="checklist-art" aria-hidden="true">
+                            <div class="checklist-static">
+                                <span></span><span></span><span></span>
+                            </div>
+                        </div>
+                        <div class="text">To Do List<span class="hidden">Press Start to<br>create a task.</span></div>
+                        <button class="start-btn btn" type="button">Start <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
                     </div>
                 </div>
-                <div class="top">
-                    <div class="camera">
-                    <div class="int"></div>
-                    </div>
-                    <div class="speaker"></div>
-                </div>
+                {% include "includes/phone_top.html" %}
             </div>
         </div>
-        <div class="why-to-do">
-            <div class="content">
-                <h2><i class="fas fa-list-check"></i> Why Use a To-Do List?</h2>
-                <p class="description">
-                    A To-Do List is a simple yet powerful tool to organize your tasks, boost productivity, and reduce stress. 
-                    By breaking down your goals into actionable items, it helps you stay focused, track your progress, and 
-                    ensure nothing important is missed. Whether for work, personal life, or both, managing your day effectively
-                    starts with a good plan.
-                </p>
-                <div class="image-container">
-                    <img src="{% static 'img/todo-benefits.png' %}" alt="To-Do List Benefits">
-                </div>
-            </div>
-        </div>
-        <div class="task-container" id="task">
-            <div class="to-do">
-                <h2><i class="fas fa-clipboard-list"></i> To Do List :</h2>
-                <p class="description">
-                    Create a new task by filling in the details below.
-                </p>
-            </div>         
-            <div class="to-do-form">
-                <form class="form">
-                    <p class="title">New Task</p>
-                    <p class="message">Please fill out the form to create a new task.</p>
+    </section>
 
-                    <label>
-                        <input class="input" type="text" placeholder="Enter task title" required="">
-                        <span>Task Title</span>
-                    </label>
-                    <label>
-                        <select class="input" required="">
-                            <option value="" disabled selected>Select category</option>
-                            <option value="work">Work</option>
-                            <option value="personal">Personal</option>
-                            <option value="education">Education</option>
-                            <option value="management">Management</option>
-                            <option value="marketing_sales">Marketing & Sales</option>
-                            <option value="customer_support">Customer Support</option>
-                        </select>
-                        <span>Category</span>
-                    </label>
-                    <label>
-                        <textarea class="input" placeholder="Enter task description" required=""></textarea>
-                        <span>Task Description</span>
-                    </label>
-                    <button class="submit">Create Task</button>
-                    <p class="signin">Manage tasks: <a href="{% url 'profile' %}">Profile</a></p>
-                </form>
+    <section class="why-to-do" aria-labelledby="benefits-heading">
+        <div class="content wrap">
+            <div>
+                <span class="eyebrow">The benefits</span>
+                <h2 id="benefits-heading"><i class="fas fa-list-check" aria-hidden="true"></i> Why use a to-do list?</h2>
+                <p class="description">
+                    Writing things down frees you from keeping every detail in your head. Break bigger goals into tasks, see what needs attention and stay on top of work and personal plans.
+                </p>
+                <ul class="benefits-list">
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Keep six categories in one place</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> See what’s pending and in progress</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Mark tasks complete to clear your list</li>
+                </ul>
+            </div>
+            <div class="image-container">
+                <img src="{% static 'img/todo-benefits.png' %}" alt="Why use a to-do list? A checklist helps organize your day." loading="lazy" width="896" height="896">
             </div>
         </div>
-    </main>
-    <button id="scrollToTopButton" onclick="scrollToTop()"><i class="fas fa-arrow-up"></i></button>
-    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
-    <script src="{% static 'js/particles.js' %}"></script>
-    <script src="{% static 'js/home.js'%}"></script>
-</body>
-</html>
+    </section>
+
+    <section class="task-container wrap" id="task" aria-labelledby="task-heading">
+        <div class="to-do">
+            <span class="eyebrow">Get started</span>
+            <h2 id="task-heading"><i class="fas fa-clipboard-list" aria-hidden="true"></i> To Do List</h2>
+            <p class="description">Give your task a name, choose a category and add the details you’ll need later.</p>
+            {% if not user.is_authenticated %}
+            <p class="guest-note"><a href="{% url 'login_signin' %}?next=/home/%23task">Log in or sign up</a> to save your task.</p>
+            {% endif %}
+        </div>
+        {% include "includes/task_form.html" with show_profile=True %}
+    </section>
+</main>
+{% include "includes/back_to_top.html" %}
+{% endblock %}

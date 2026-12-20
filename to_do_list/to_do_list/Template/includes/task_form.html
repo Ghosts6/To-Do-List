@@ -1,0 +1,32 @@
+<div class="to-do-form">
+    <form class="form panel-surface" id="create-task-form" action="{% url 'create_task' %}" method="post">
+        {% csrf_token %}
+        <div>
+            <h3 class="title">New Task</h3>
+            <p class="message">Fill out the details below to create a task.</p>
+        </div>
+        <label>
+            <span>Task Title</span>
+            <input class="input" name="title" type="text" maxlength="255" placeholder="Enter task title" required>
+        </label>
+        <label>
+            <span>Category</span>
+            <select class="input" name="category" required>
+                <option value="" disabled selected>Select category</option>
+                {% for category in categories %}
+                <option value="{{ category.key }}">{{ category.label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            <span>Task Description</span>
+            <textarea class="input" name="description" rows="3" placeholder="Enter task description" required></textarea>
+        </label>
+        <button class="submit btn" type="submit">
+            <i class="fas fa-plus" aria-hidden="true"></i> Create Task
+        </button>
+        {% if show_profile %}
+        <p class="signin">Manage tasks in your <a href="{% url 'profile' %}">Profile</a>.</p>
+        {% endif %}
+    </form>
+</div>

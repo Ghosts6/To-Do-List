@@ -47,7 +47,7 @@ h1, h2, h3, h4 {
   font-family: var(--font-section);
   line-height: 1.2;
   font-weight: 600;
-  letter-spacing: -.04em;
+  letter-spacing: -.025em;
   text-wrap: balance;
 }
 h1 { font-size: clamp(2.25rem, 5vw, 4rem); }
@@ -188,7 +188,7 @@ button:disabled { opacity: .64; cursor: wait; }
 .logo-title {
   gap: 4px;
   font: 700 1.4375rem/1.2 var(--font-section);
-  letter-spacing: -.055em;
+  letter-spacing: -.035em;
 }
 .logo-title:hover { color: var(--copy); }
 .logo-title img { width: 48px; margin-left: -10px; }
@@ -287,6 +287,9 @@ div.swal2-container div.swal2-popup {
 .swal2-popup .swal2-icon.swal2-warning { color: var(--soft-blue); border-color: var(--soft-blue); }
 
 @media (max-width: 1040px) {
+  .welcome { max-width: 96px; }
+}
+@media (max-width: 920px) {
   .welcome { display: none; }
 }
 @media (max-width: 760px) {

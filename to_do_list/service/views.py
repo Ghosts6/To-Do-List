@@ -29,10 +29,26 @@ def json_body(request):
     return data if isinstance(data, dict) else None
 
 
-# Home apis
+def task_page_context():
+    icons = {
+        'work': 'briefcase',
+        'personal': 'user',
+        'education': 'graduation-cap',
+        'management': 'list-check',
+        'marketing_sales': 'chart-line',
+        'customer_support': 'headset',
+    }
+    return {
+        'categories': [
+            {'key': key, 'label': label, 'icon': icons.get(key, 'folder')}
+            for key, label in Task.CATEGORY_CHOICES
+        ],
+        'statuses': Task.STATUS_CHOICES,
+    }
+
 
 def home(request):
-    return render(request, 'home.html')
+    return render(request, 'home.html', task_page_context())
 
 def about_app(request):
     return render(request, 'about_app.html')
@@ -40,7 +56,7 @@ def about_app(request):
 # User profile api
 @login_required
 def profile(request):
-    return render(request, 'profile.html')
+    return render(request, 'profile.html', task_page_context())
 
 # Tasks apis
 
