@@ -4,11 +4,44 @@
     const menuButton = document.querySelector('.menu-toggle');
     const scrollButton = document.getElementById('scrollToTopButton');
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const motionButton = document.querySelector('.motion-toggle');
+    let paused = false;
+    try {
+        paused = localStorage.getItem('todo.pauseMotion') === 'true';
+    } catch {
+        // The control still works for this page without persistent storage.
+    }
 
-    function canAnimate() {
+    function deviceAllowsMotion() {
         return !motion.matches && !navigator.connection?.saveData &&
             !(navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2);
     }
+
+    function canAnimate() {
+        return !paused && deviceAllowsMotion();
+    }
+
+    function setMotion() {
+        document.documentElement.classList.toggle('motion-paused', paused);
+        if (motionButton) {
+            motionButton.hidden = !deviceAllowsMotion();
+            motionButton.querySelector('span').textContent = paused ? 'Resume motion' : 'Pause motion';
+            motionButton.querySelector('i').className = paused ? 'fas fa-play' : 'fas fa-pause';
+        }
+        document.dispatchEvent(new Event('todo:motionchange'));
+    }
+
+    motionButton?.addEventListener('click', () => {
+        paused = !paused;
+        try {
+            localStorage.setItem('todo.pauseMotion', String(paused));
+        } catch {
+            // Browser storage is optional.
+        }
+        setMotion();
+    });
+    motion.addEventListener('change', setMotion);
+    setMotion();
 
     async function request(url, { method = 'GET', body, signal } = {}) {
         const headers = { Accept: 'application/json' };
@@ -52,9 +85,11 @@
         if (header) {
             document.getElementById('login-button').hidden = signedIn;
             document.querySelector('.username-logout').hidden = !signedIn;
+            document.querySelector('.mobile-welcome').hidden = !signedIn;
             if (signedIn) {
                 const profile = await request('/get_user_profile/');
                 document.getElementById('welcome-name').textContent = profile.username;
+                document.querySelector('.mobile-welcome strong').textContent = profile.username;
             }
         }
         return signedIn;

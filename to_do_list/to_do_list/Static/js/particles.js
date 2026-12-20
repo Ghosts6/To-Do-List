@@ -52,7 +52,7 @@
         }
     }
 
-    Todo.motion.addEventListener('change', update);
+    document.addEventListener('todo:motionchange', update);
     document.addEventListener('visibilitychange', update);
     update();
 })();

@@ -7,6 +7,9 @@
         {% include "includes/brand.html" %}
         {% with current=request.resolver_match.url_name %}
         <nav class="nav-links" id="site-nav" aria-label="Main">
+            <span class="mobile-welcome" {% if not user.is_authenticated %}hidden{% endif %}>
+                Welcome, <strong>{{ user.username }}</strong>
+            </span>
             <a href="{% url 'home' %}" {% if current == 'home' %}aria-current="page"{% endif %}>Home</a>
             <a href="{% url 'faqs' %}" {% if current == 'faqs' %}aria-current="page"{% endif %}>FAQs</a>
             <a href="{% url 'profile' %}" {% if current == 'profile' %}aria-current="page"{% endif %}>Profile</a>
@@ -38,6 +41,9 @@
     <div class="wrap footer-inner">
         {% include "includes/brand.html" %}
         <p>Built with Django by <a href="https://github.com/Ghosts6/" target="_blank" rel="noopener noreferrer">ghosts6</a></p>
+        <button class="motion-toggle" type="button" hidden>
+            <i class="fas fa-pause" aria-hidden="true"></i> <span>Pause motion</span>
+        </button>
         <nav aria-label="Footer">
             <a href="{% url 'faqs' %}">FAQs</a>
             <a href="{% url 'about_app' %}">About App</a>
