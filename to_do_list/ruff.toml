@@ -1,0 +1,3 @@
+# Keep generated Django migrations intact.
+extend-exclude = ["service/migrations"]
+target-version = "py39"
