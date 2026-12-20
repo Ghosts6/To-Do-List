@@ -2,10 +2,10 @@ from urllib.parse import urlsplit
 
 from django.contrib.auth.models import User
 from django.core import mail
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
-from .models import FAQ, Task
+from .models import FAQ, Task, UserProfile
 
 # The test runner need not write a production asset manifest.
 TEST_STORAGES = {
@@ -58,6 +58,24 @@ class AccountTests(TestCase):
     def setUp(self):
         self.credentials = {'username': 'alex', 'password': 'A local test password 123'}
         self.user = User.objects.create_user(**self.credentials, email='alex@example.org')
+
+    def test_login_recovers_missing_profile(self):
+        UserProfile.objects.filter(user=self.user).delete()
+        response = self.client.post('/login_api/', self.credentials)
+        self.assertTrue(response.json()['success'])
+        self.assertTrue(UserProfile.objects.filter(user=self.user).exists())
+
+    def test_form_and_json_writes_use_the_page_csrf_token(self):
+        client = Client(enforce_csrf_checks=True)
+        client.get('/login/')
+        login = client.post('/login_api/', self.credentials, HTTP_X_CSRFTOKEN=client.cookies['csrftoken'].value)
+        self.assertTrue(login.json()['success'])
+        client.get('/profile/')
+        payload = {'title': 'Write from the task form'}
+        self.assertEqual(client.post('/tasks/create/', payload, content_type='application/json').status_code, 403)
+        response = client.post('/tasks/create/', payload, content_type='application/json',
+                               HTTP_X_CSRFTOKEN=client.cookies['csrftoken'].value)
+        self.assertEqual(response.status_code, 201)
 
     def test_login_profile_and_logout(self):
         self.assertFalse(self.client.get('/check_authenticated/').json()['is_authenticated'])

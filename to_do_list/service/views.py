@@ -5,7 +5,9 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
+from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
@@ -16,7 +18,6 @@ from django.utils.http import (
     urlsafe_base64_decode,
     urlsafe_base64_encode,
 )
-from django.views.decorators.csrf import csrf_exempt
 
 from service.models import FAQ, Task, UserProfile
 
@@ -50,18 +51,17 @@ def task_page_context():
 def home(request):
     return render(request, 'home.html', task_page_context())
 
+
 def about_app(request):
     return render(request, 'about_app.html')
 
-# User profile api
+
 @login_required
 def profile(request):
     return render(request, 'profile.html', task_page_context())
 
-# Tasks apis
 
 @login_required
-@csrf_exempt
 def create_task(request):
     if request.method == 'POST':
         data = json_body(request)
@@ -84,8 +84,8 @@ def create_task(request):
         return JsonResponse({'id': task.id, 'title': task.title, 'category': task.category}, status=201)
     return JsonResponse({'error': 'Only POST requests are allowed'}, status=405)
 
+
 @login_required
-@csrf_exempt
 def update_task(request, task_id):
     if request.method == 'PUT':
         data = json_body(request)
@@ -112,8 +112,8 @@ def update_task(request, task_id):
 
     return JsonResponse({'error': 'Only PUT requests are allowed'}, status=405)
 
+
 @login_required
-@csrf_exempt
 def delete_task(request, task_id):
     if request.method == 'DELETE':
         task = Task.objects.filter(id=task_id, user=request.user).first()
@@ -124,6 +124,7 @@ def delete_task(request, task_id):
         task.delete()
         return JsonResponse({'message': 'Task deleted successfully'}, status=200)
     return JsonResponse({'error': 'Only DELETE requests are allowed'}, status=405)
+
 
 @login_required
 def list_tasks(request):
@@ -146,6 +147,7 @@ def list_tasks(request):
 
     return JsonResponse({'tasks': task_list}, status=200)
 
+
 @login_required
 def task_detail(request, task_id):
     task = Task.objects.filter(id=task_id, user=request.user).first()
@@ -162,7 +164,6 @@ def task_detail(request, task_id):
         return JsonResponse({'task': task_data}, status=200)
     return JsonResponse({'error': 'Task not found'}, status=404)
 
-# Authentication apis
 
 def login_signin(request):
     next_url = request.GET.get('next', '')
@@ -173,7 +174,6 @@ def login_signin(request):
     return render(request, 'login.html', {'next_url': next_url})
 
 
-@csrf_exempt
 def login_api(request):
     if request.method == 'POST':
         username = request.POST.get('username')
@@ -193,7 +193,7 @@ def login_api(request):
 
     return JsonResponse({'error': 'Only POST requests are allowed'}, status=405)
 
-@csrf_exempt
+
 def signup_api(request):
     if request.method == 'POST':
         username = request.POST.get('username')
@@ -207,6 +207,11 @@ def signup_api(request):
 
         if not username or not email or not password or not password_confirm:
             return JsonResponse({'success': False, 'message': 'Fill in all the required fields'}, status=400)
+
+        try:
+            validate_email(email)
+        except ValidationError:
+            return JsonResponse({'success': False, 'message': 'Please enter a valid email address.'}, status=400)
 
         if password != password_confirm:
             return JsonResponse({'success': False, 'message': 'Passwords do not match'}, status=400)
@@ -232,7 +237,6 @@ def signup_api(request):
     return JsonResponse({'error': 'Only POST requests are allowed'}, status=405)
 
 
-@csrf_exempt
 def forgot(request):
     if request.method != 'POST':
         return render(request, 'forgot.html')
@@ -265,7 +269,6 @@ def forgot(request):
     return JsonResponse({'message': 'Password reset email sent successfully.'})
 
 
-@csrf_exempt
 def reset_pass_api(request, uidb64, token):
     if request.method != 'POST':
         return JsonResponse({'error': 'Method not allowed'}, status=405)

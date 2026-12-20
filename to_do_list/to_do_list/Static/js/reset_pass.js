@@ -9,7 +9,10 @@ Todo.submitAccountForm(resetForm, async data => {
         return Todo.notify('error', 'Password mismatch', 'Both passwords must match.');
     }
 
-    await Todo.request(resetForm.action, { method: 'POST', body: Object.fromEntries(data) });
+    await Todo.request(resetForm.action, {
+        method: 'POST',
+        body: { new_password: password, confirm_password: data.get('confirm_password') }
+    });
     await Todo.notify('success', 'Password reset', 'Your password has been reset.');
     location.assign(resetForm.querySelector('.back-to-login').href);
 });
