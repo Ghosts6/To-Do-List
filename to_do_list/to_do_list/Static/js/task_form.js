@@ -47,9 +47,11 @@
                 loginWithDraft(task);
                 return;
             }
-            await Todo.request(form.action, { method: 'POST', body: task });
+            const created = await Todo.request(form.action, { method: 'POST', body: task });
             form.reset();
-            form.dispatchEvent(new CustomEvent('task:created', { detail: task }));
+            form.dispatchEvent(new CustomEvent('task:created', {
+                detail: { ...task, status: 'pending', ...created }
+            }));
             await Todo.notify('success', 'Task Created', 'Your task was created successfully!');
         } catch (error) {
             Todo.notify('error', 'Could not create the task', error.message);

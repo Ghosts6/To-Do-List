@@ -1,422 +1,233 @@
-document.addEventListener('DOMContentLoaded', function() {
-    const csrfToken = getCookie('csrftoken');
-    const tabButtons = document.querySelectorAll('.tab-btn');
-    const toggleButtons = document.querySelectorAll('.toggle-desc');
-    const panels = document.querySelectorAll('.panel');
+(() => {
+    const tabs = [...document.querySelectorAll('.tab-btn')];
+    const tabList = document.querySelector('.task-nav');
+    const panels = document.querySelector('.panels');
+    const createForm = document.getElementById('create-task-form');
+    const categories = new Map(tabs.slice(0, -1).map(tab => [
+        tab.dataset.category, document.getElementById(tab.dataset.category).querySelector('.task-list')
+    ]));
+    const tasks = new Map();
+    const statuses = document.getElementById('task-editor').content.querySelector('select').options;
+    const narrow = matchMedia('(max-width: 880px)');
+    const clone = id => document.getElementById(id).content.firstElementChild.cloneNode(true);
 
-    tabButtons.forEach((button) => {
-        button.addEventListener('click', function() {
-            tabButtons.forEach(btn => btn.classList.remove('active'));
-            panels.forEach(panel => panel.classList.remove('active'));
+    function selectTab(category) {
+        for (const tab of tabs) {
+            const selected = tab.dataset.category === category;
+            const panel = document.getElementById(tab.dataset.category);
+            tab.classList.toggle('active', selected);
+            tab.setAttribute('aria-selected', String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+            panel.hidden = !selected;
+            panel.classList.toggle('active', selected);
+        }
+    }
 
-            button.classList.add('active');
-            const category = button.getAttribute('data-category');
-            document.getElementById(category).classList.add('active');
-        });
+    function updateOrientation() {
+        tabList.setAttribute('aria-orientation', narrow.matches ? 'horizontal' : 'vertical');
+    }
+    narrow.addEventListener('change', updateOrientation);
+    updateOrientation();
+
+    tabList.addEventListener('click', event => {
+        const tab = event.target.closest('.tab-btn');
+        if (!tab) return;
+        selectTab(tab.dataset.category);
+        if (narrow.matches) document.getElementById(tab.dataset.category).scrollIntoView({ block: 'nearest' });
     });
-
-    toggleButtons.forEach(toggle => {
-        toggle.addEventListener('click', function() {
-            const taskItem = this.closest('.task-item');
-            const fullDescription = taskItem.nextElementSibling; 
-
-            if (fullDescription.style.display === 'none' || fullDescription.style.display === '') {
-                fullDescription.style.display = 'block';
-                this.classList.remove('fa-chevron-down');
-                this.classList.add('fa-chevron-up'); 
-            } else {
-                fullDescription.style.display = 'none';
-                this.classList.remove('fa-chevron-up');
-                this.classList.add('fa-chevron-down'); 
-            }
-        });
-    });
-
-    document.getElementById('create-task-form').addEventListener('submit', handleSubmit);
-
-    async function handleSubmit(event) {
+    tabList.addEventListener('keydown', event => {
+        const index = tabs.indexOf(event.target);
+        if (index === -1) return;
+        const next = {
+            ArrowRight: (index + 1) % tabs.length,
+            ArrowDown: (index + 1) % tabs.length,
+            ArrowLeft: (index + tabs.length - 1) % tabs.length,
+            ArrowUp: (index + tabs.length - 1) % tabs.length,
+            Home: 0,
+            End: tabs.length - 1
+        }[event.key];
+        if (next === undefined) return;
         event.preventDefault();
-
-        const form = event.target;
-        const title = form.querySelector('input[type="text"]').value.trim();
-        const category = form.querySelector('select').value;
-        const description = form.querySelector('textarea').value.trim();
-
-        if (!title || !category || !description) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'All fields are required!',
-            });
-            return;
-        }
-
-        const taskData = {
-            title: title,
-            category: category,
-            description: description
-        };
-
-        fetch('/tasks/create/', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': csrfToken,
-            },
-            body: JSON.stringify(taskData),
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.error) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error',
-                    text: data.error,
-                });
-            } else {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Task Created',
-                    text: 'Your task was created successfully!',
-                });
-                form.reset();
-                populateTasks(category);
-            }
-        })
-        .catch(error => {
-            console.error('Error creating task:', error);
-            Swal.fire({
-                icon: 'error',
-                title: 'Error',
-                text: 'Something went wrong while creating the task.',
-            });
-        });
-    }
-
-    function populateTasks(category) {
-        fetch(`/tasks/?category=${category}`)
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                return response.json();
-            })
-            .then(data => {
-                const panel = document.getElementById(category);
-                panel.innerHTML = '';  
-
-                const tasks = data.tasks;
-
-                if (tasks.length === 0) {
-                    panel.innerHTML = '<div>No tasks available in this category.</div>';
-                } else {
-                    tasks.forEach(task => {
-                        const taskHTML = `
-                            <div class="task-item" data-task-id="${task.id}">
-                                <div class="task-left">
-                                    <i class="fas fa-tasks task-icon"></i>
-                                    <h3 class="task-title">${task.title}</h3>
-                                    <p class="task-desc-short">${task.description.substring(0, 50)}...</p>
-                                </div>
-                                <div class="task-status">
-                                    <span>${task.status.replace('_', ' ')}</span>
-                                </div>
-                                <div class="task-actions">
-                                    <i class="fas fa-edit edit-task" title="Edit Task"></i>
-                                    <i class="fas fa-trash delete-task" title="Delete Task"></i>
-                                    <i class="fas fa-chevron-down toggle-desc" title="Expand"></i>
-                                    <i class="fas fa-check-circle confirm-task" style="display: none;" title="Confirm Changes"></i>
-                                    <i class="fas fa-times-circle discard-task" style="display: none;" title="Discard Changes"></i>
-                                </div>
-                            </div>
-                            <div class="task-desc-full" style="display: none;">
-                                <p>${task.description}</p>
-                            </div>
-                        `;
-
-                        panel.innerHTML += taskHTML;
-                    });
-
-                    attachTaskEventListeners();
-                }
-            })
-            .catch(error => {
-                console.error('Error fetching tasks:', error);
-            });
-    }
-
-    function attachTaskEventListeners() {
-        const deleteButtons = document.querySelectorAll('.delete-task');
-        const editButtons = document.querySelectorAll('.edit-task');
-        const confirmButtons = document.querySelectorAll('.confirm-task');
-        const discardButtons = document.querySelectorAll('.discard-task');
-        const toggleButtons = document.querySelectorAll('.toggle-desc');
-
-        deleteButtons.forEach(deleteButton => {
-            deleteButton.addEventListener('click', async function() {
-                const taskItem = this.closest('.task-item');
-                const taskId = taskItem.getAttribute('data-task-id');
-
-                if (!taskId) {
-                    console.error('Task ID not found');
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error',
-                        text: 'Task ID not found!',
-                    });
-                    return;
-                }
-
-                try {
-                    const csrfToken = getCookie('csrftoken'); 
-
-                    const response = await fetch(`/tasks/${taskId}/delete/`, {
-                        method: 'DELETE',
-                        headers: {
-                            'X-CSRFToken': csrfToken,  
-                        },
-                    });
-
-                    const data = await response.json();
-
-                    if (response.status === 200) {
-                        taskItem.remove();  
-
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Deleted!',
-                            text: 'Task deleted successfully.',
-                            timer: 1500,  
-                            showConfirmButton: false,
-                        });
-                    } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error',
-                            text: data.error || 'Error deleting task',
-                        });
-                    }
-                } catch (error) {
-                    console.error('Error deleting task:', error);
-
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error',
-                        text: 'Something went wrong while deleting the task.',
-                    });
-                }
-            });
-        });
-
-        editButtons.forEach(editButton => {
-            editButton.addEventListener('click', function() {
-                const taskItem = this.closest('.task-item');
-                enableEditMode(taskItem);
-            });
-        });
-
-        confirmButtons.forEach(confirmButton => {
-            confirmButton.addEventListener('click', function() {
-                const taskItem = this.closest('.task-item');
-                confirmChanges(taskItem);
-            });
-        });
-
-        discardButtons.forEach(discardButton => {
-            discardButton.addEventListener('click', function() {
-                const taskItem = this.closest('.task-item');
-                discardChanges(taskItem);
-            });
-        });
-
-        toggleButtons.forEach(toggle => {
-            toggle.addEventListener('click', function() {
-                const taskItem = this.closest('.task-item');
-                const fullDescription = taskItem.nextElementSibling;
-
-                if (fullDescription.style.display === 'none' || fullDescription.style.display === '') {
-                    fullDescription.style.display = 'block';
-                    this.classList.remove('fa-chevron-down');
-                    this.classList.add('fa-chevron-up');
-                } else {
-                    fullDescription.style.display = 'none';
-                    this.classList.remove('fa-chevron-up');
-                    this.classList.add('fa-chevron-down');
-                }
-            });
-        });
-    }
-
-    ['work', 'personal', 'education', 'management', 'marketing_sales', 'customer_support'].forEach(category => {
-        populateTasks(category);  
+        selectTab(tabs[next].dataset.category);
+        tabs[next].focus();
     });
 
-    function enableEditMode(taskItem) {
-        taskItem.querySelector('.fa-edit').style.display = 'none';
-        taskItem.querySelector('.fa-trash').style.display = 'none';
-        taskItem.querySelector('.fa-chevron-down').style.display = 'none';
-        taskItem.querySelector('.confirm-task').style.display = 'inline-block';
-        taskItem.querySelector('.discard-task').style.display = 'inline-block';
-
-        const taskTitle = taskItem.querySelector('.task-title').textContent.trim();
-        const taskDesc = taskItem.querySelector('.task-desc-short').textContent.trim().slice(0, -3);
-        const taskStatus = taskItem.querySelector('.task-status span').textContent.trim().toLowerCase().replace(' ', '_');
-
-        taskItem.querySelector('.task-title').innerHTML = `<input type="text" class="edit-input" value="${taskTitle}" required>`;
-        taskItem.querySelector('.task-desc-short').innerHTML = `<textarea class="edit-input" required>${taskDesc}</textarea>`;
-
-        taskItem.querySelector('.task-status span').innerHTML = `
-            <select class="edit-select">
-                <option value="pending" ${taskStatus === 'pending' ? 'selected' : ''}>Pending</option>
-                <option value="in_progress" ${taskStatus === 'in_progress' ? 'selected' : ''}>In Progress</option>
-                <option value="completed" ${taskStatus === 'completed' ? 'selected' : ''}>Completed</option>
-            </select>
-        `;
+    function updateCounts() {
+        const active = [...tasks.values()];
+        document.getElementById('count-active').textContent = active.length;
+        document.getElementById('count-pending').textContent = active.filter(t => t.status === 'pending').length;
+        document.getElementById('count-progress').textContent = active.filter(t => t.status === 'in_progress').length;
+        for (const [key, list] of categories) {
+            const counter = document.querySelector('#tab-' + key + ' .tab-count');
+            counter.textContent = list.querySelectorAll('.task-item').length;
+            if (!list.childElementCount) list.append(clone('task-empty'));
+        }
     }
 
-    function confirmChanges(taskItem) {
-        const taskId = taskItem.getAttribute('data-task-id');
-        const titleInput = taskItem.querySelector('.task-title input');
-        const descInput = taskItem.querySelector('.task-desc-short textarea');
-        const statusSelect = taskItem.querySelector('.task-status select');
+    function fillRow(row, task) {
+        const description = task.description || '';
+        row.dataset.taskId = task.id;
+        row.querySelector('.task-title').textContent = task.title;
+        row.querySelector('.task-desc-short').textContent =
+            description.length > 50 ? description.slice(0, 50) + '…' : description;
+        const detail = row.querySelector('.task-desc-full');
+        detail.id = 'task-detail-' + task.id;
+        detail.querySelector('p').textContent = description || 'No description.';
+        row.querySelector('.toggle-desc').setAttribute('aria-controls', detail.id);
+        const status = row.querySelector('.task-status');
+        status.dataset.state = task.status;
+        status.querySelector('span').textContent = [...statuses].find(o => o.value === task.status)?.text || task.status;
+    }
 
-        if (!titleInput.value.trim() || !descInput.value.trim()) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Error',
-                text: 'Title and Description cannot be empty!',
-            });
+    async function loadTasks() {
+        for (const list of categories.values()) list.setAttribute('aria-busy', 'true');
+        try {
+            const data = await Todo.request('/tasks/');
+            tasks.clear();
+            for (const list of categories.values()) list.replaceChildren();
+            for (const task of data.tasks) {
+                if (!categories.has(task.category)) continue;
+                tasks.set(task.id, task);
+                const row = clone('task-row');
+                fillRow(row, task);
+                categories.get(task.category).append(row);
+            }
+            updateCounts();
+        } catch (error) {
+            for (const list of categories.values()) {
+                const message = clone('task-empty');
+                message.querySelector('p').textContent = error.message;
+                const retry = message.querySelector('button');
+                retry.classList.replace('add-here', 'retry');
+                retry.textContent = 'Try again';
+                list.replaceChildren(message);
+            }
+        } finally {
+            for (const list of categories.values()) list.setAttribute('aria-busy', 'false');
+        }
+    }
+
+    function toggleDescription(row, button) {
+        const detail = row.querySelector('.task-desc-full');
+        detail.hidden = !detail.hidden;
+        row.querySelector('.task-desc-short').hidden = !detail.hidden;
+        button.setAttribute('aria-expanded', String(!detail.hidden));
+        button.title = detail.hidden ? 'Expand' : 'Collapse';
+        button.setAttribute('aria-label', button.title + ' description');
+    }
+
+    function enableEditMode(row, task) {
+        const editor = clone('task-editor');
+        editor.elements.title.value = task.title;
+        editor.elements.description.value = task.description || '';
+        editor.elements.status.value = task.status;
+        row.querySelector('.task-view').hidden = true;
+        row.append(editor);
+        editor.elements.title.focus();
+    }
+
+    function closeEditor(row) {
+        row.querySelector('.task-editor').remove();
+        row.querySelector('.task-view').hidden = false;
+        row.querySelector('.edit-task').focus();
+    }
+
+    function removeTask(row, task) {
+        tasks.delete(task.id);
+        row.remove();
+        updateCounts();
+        document.getElementById('tab-' + task.category).focus({ preventScroll: true });
+    }
+
+    async function deleteTask(row, task) {
+        const choice = await Todo.notify('warning', 'Delete this task?', task.title, {
+            showCancelButton: true, confirmButtonText: 'Delete task', focusCancel: true
+        });
+        if (!choice.isConfirmed) return;
+        const controls = row.querySelectorAll('button');
+        controls.forEach(button => { button.disabled = true; });
+        try {
+            await Todo.request(`/tasks/${task.id}/delete/`, { method: 'DELETE' });
+            removeTask(row, task);
+            Todo.notify('success', 'Deleted!', 'Task deleted successfully.', { timer: 1500, showConfirmButton: false });
+        } catch (error) {
+            controls.forEach(button => { button.disabled = false; });
+            Todo.notify('error', 'Could not delete the task', error.message);
+        }
+    }
+
+    panels.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (button.classList.contains('retry')) {
+            button.disabled = true;
+            loadTasks();
             return;
         }
-
-        const updatedData = {
-            title: titleInput.value.trim(),
-            description: descInput.value.trim(),
-            status: statusSelect.value,
-        };
-
-        fetch(`/tasks/${taskId}/update/`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': getCookie('csrftoken')
-            },
-            body: JSON.stringify(updatedData)
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.error) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error',
-                    text: data.error,
-                });
-            } else {
-                taskItem.querySelector('.task-title').innerText = updatedData.title;
-                taskItem.querySelector('.task-desc-short').innerText = updatedData.description.substring(0, 50) + '...';
-                taskItem.querySelector('.task-status span').innerText = updatedData.status.replace('_', ' ');
-
-                taskItem.querySelector('.confirm-task').style.display = 'none';
-                taskItem.querySelector('.discard-task').style.display = 'none';
-                taskItem.querySelector('.fa-edit').style.display = 'inline-block';
-                taskItem.querySelector('.fa-trash').style.display = 'inline-block';
-                taskItem.querySelector('.fa-chevron-down').style.display = 'inline-block';
-
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Task Updated',
-                    text: 'Your task was updated successfully!',
-                });
-            }
-        })
-        .catch(error => {
-            console.error('Error updating task:', error);
-            Swal.fire({
-                icon: 'error',
-                title: 'Error',
-                text: 'Something went wrong while updating the task.',
-            });
-        });
-    }
-
-    function discardChanges(taskItem) {
-        const originalTitle = taskItem.querySelector('.task-title input').value;
-        const originalDesc = taskItem.querySelector('.task-desc-short textarea').value;
-        const originalStatus = taskItem.querySelector('.task-status select').value;
-
-        taskItem.querySelector('.task-title').innerHTML = originalTitle;
-        taskItem.querySelector('.task-desc-short').innerHTML = originalDesc.substring(0, 50) + '...';
-        taskItem.querySelector('.task-status span').innerHTML = originalStatus.replace('_', ' ');
-
-        taskItem.querySelector('.confirm-task').style.display = 'none';
-        taskItem.querySelector('.discard-task').style.display = 'none';
-        taskItem.querySelector('.fa-edit').style.display = 'inline-block';
-        taskItem.querySelector('.fa-trash').style.display = 'inline-block';
-        taskItem.querySelector('.fa-chevron-down').style.display = 'inline-block';
-    }
-
-    function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let i = 0; i < cookies.length; i++) {
-                const cookie = cookies[i].trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
-                }
-            }
+        if (button.classList.contains('add-here')) {
+            createForm.elements.category.value = button.closest('.panel').id;
+            selectTab('create_task');
+            createForm.elements.title.focus();
+            return;
         }
-        return cookieValue;
-    }
-    
-    function checkAuthenticated() {
-        fetch('/check_authenticated/')
-            .then(response => response.json())
-            .then(data => {
-                if (data.is_authenticated) {
-                    fetch('/get_user_profile/')
-                        .then(response => response.json())
-                        .then(userData => {
-                            const loginStatusDiv = document.getElementById('login-status');
-                            loginStatusDiv.innerHTML = `
-                                <div class="username-logout">
-                                    <span>Welcome:${userData.username}</span>
-                                    <button class="logout-btn" id="logout-button">Log Out</button>
-                                </div>`;
-                            document.getElementById('logout-button').addEventListener('click', handleLogout);
-                        });
-                } else {
-                    const loginButton = document.getElementById('login-button');
-                    loginButton.innerText = 'Log In';
-                    loginButton.addEventListener('click', function() {
-                        window.location.href = "../login";
-                    });
-                }
-            })
-            .catch(error => console.error('Error:', error));
-    }
+        const row = button.closest('.task-item');
+        if (!row) return;
+        const task = tasks.get(Number(row.dataset.taskId));
+        if (button.classList.contains('toggle-desc')) toggleDescription(row, button);
+        if (button.classList.contains('edit-task')) enableEditMode(row, task);
+        if (button.classList.contains('discard-task')) closeEditor(row);
+        if (button.classList.contains('delete-task')) deleteTask(row, task);
+    });
 
-    function handleLogout() {
-        fetch("/logout/", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": getCookie("csrftoken")
-            }
-        })
-        .then(response => {
-            if (response.ok) {
-                window.location.href = "../home";
+    panels.addEventListener('submit', async event => {
+        const editor = event.target;
+        if (!editor.matches('.task-editor')) return;
+        event.preventDefault();
+        const row = editor.closest('.task-item');
+        const task = tasks.get(Number(row.dataset.taskId));
+        const changes = {
+            title: editor.elements.title.value.trim(),
+            description: editor.elements.description.value.trim(),
+            status: editor.elements.status.value
+        };
+        if (!changes.title || !changes.description) {
+            Todo.notify('error', 'Check the task details', 'Title and description cannot be empty.');
+            return;
+        }
+        for (const field of editor.elements) field.disabled = true;
+        try {
+            await Todo.request(`/tasks/${task.id}/update/`, { method: 'PUT', body: changes });
+            if (changes.status === 'completed') {
+                removeTask(row, task);
             } else {
-                console.error("Logout failed");
+                Object.assign(task, changes);
+                fillRow(row, task);
+                closeEditor(row);
+                updateCounts();
             }
-        })
-        .catch(error => {
-            console.error("Error:", error);
-        });
-    }
+            Todo.notify('success', 'Task Updated', 'Your task was updated successfully!');
+        } catch (error) {
+            for (const field of editor.elements) field.disabled = false;
+            Todo.notify('error', 'Could not update the task', error.message);
+        }
+    });
 
-    checkAuthenticated();
+    createForm.addEventListener('task:created', async event => {
+        const task = event.detail;
+        const list = categories.get(task.category);
+        selectTab(task.category);
+        if (list.querySelector('.retry') || list.getAttribute('aria-busy') === 'true') {
+            await loadTasks();
+            return;
+        }
+        const row = clone('task-row');
+        tasks.set(task.id, task);
+        fillRow(row, task);
+        list.querySelector('.task-empty')?.remove();
+        list.prepend(row);
+        list.scrollTop = 0;
+        updateCounts();
+    });
 
-});
+    loadTasks();
+})();
