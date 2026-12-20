@@ -183,12 +183,22 @@
 }
 .start-btn i { font-size: .9em; }
 .checklist-art {
+  position: relative;
   display: grid;
   place-items: center;
   width: 36cqw;
   height: 33cqw;
   margin-top: -3cqw;
 }
+.checklist-art canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(1cqw 1.6cqw 1.2cqw rgba(0, 0, 0, .55));
+}
+.checklist-art:not(.is-rendered) canvas { visibility: hidden; }
 .checklist-static {
   width: 21cqw;
   height: 25cqw;
@@ -202,6 +212,7 @@
   box-shadow: 1cqw 1cqw 0 var(--social-hover-bg-color), var(--elevation-floating);
   transform: rotate(-15deg);
 }
+.checklist-art.is-rendered .checklist-static { visibility: hidden; }
 .checklist-static::before {
   position: absolute;
   content: "";
