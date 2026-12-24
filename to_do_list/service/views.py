@@ -19,6 +19,7 @@ from django.utils.http import (
     urlsafe_base64_encode,
 )
 
+from service import tasks
 from service.models import FAQ, Task, UserProfile
 
 
@@ -63,106 +64,59 @@ def profile(request):
 
 @login_required
 def create_task(request):
-    if request.method == 'POST':
-        data = json_body(request)
-        if data is None:
-            return JsonResponse({'error': 'Invalid JSON data.'}, status=400)
-        title = data.get('title')
-        description = data.get('description')
-        category = data.get('category', 'work')
-        user = request.user
-
-        if not title:
-            return JsonResponse({'error': 'Title is required'}, status=400)
-
-        task = Task.objects.create(
-            title=title,
-            description=description,
-            category=category,
-            user=user
-        )
-        return JsonResponse({'id': task.id, 'title': task.title, 'category': task.category}, status=201)
-    return JsonResponse({'error': 'Only POST requests are allowed'}, status=405)
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Only POST requests are allowed'}, status=405)
+    data = json_body(request)
+    if data is None:
+        return JsonResponse({'error': 'Invalid JSON data.'}, status=400)
+    try:
+        task = tasks.create_task(request.user, data)
+    except tasks.InvalidTask as exc:
+        return JsonResponse({'error': str(exc)}, status=400)
+    return JsonResponse({'id': task.id, 'title': task.title, 'category': task.category}, status=201)
 
 
 @login_required
 def update_task(request, task_id):
-    if request.method == 'PUT':
-        data = json_body(request)
-        if data is None:
-            return JsonResponse({'error': 'Invalid JSON data.'}, status=400)
-        task = Task.objects.filter(id=task_id, user=request.user).first()
-
-        if not task:
-            return JsonResponse({'error': 'Task not found'}, status=404)
-
-        title = data.get('title')
-        description = data.get('description')
-        status = data.get('status')
-
-        if title:
-            task.title = title
-        if description:
-            task.description = description
-        if status:
-            task.status = status
-
-        task.save()
-        return JsonResponse({'id': task.id, 'title': task.title, 'status': task.status}, status=200)
-
-    return JsonResponse({'error': 'Only PUT requests are allowed'}, status=405)
+    if request.method != 'PUT':
+        return JsonResponse({'error': 'Only PUT requests are allowed'}, status=405)
+    data = json_body(request)
+    if data is None:
+        return JsonResponse({'error': 'Invalid JSON data.'}, status=400)
+    try:
+        task = tasks.update_task(request.user, task_id, data)
+    except Task.DoesNotExist:
+        return JsonResponse({'error': 'Task not found'}, status=404)
+    except tasks.InvalidTask as exc:
+        return JsonResponse({'error': str(exc)}, status=400)
+    return JsonResponse({'id': task.id, 'title': task.title, 'status': task.status})
 
 
 @login_required
 def delete_task(request, task_id):
-    if request.method == 'DELETE':
-        task = Task.objects.filter(id=task_id, user=request.user).first()
-
-        if not task:
-            return JsonResponse({'error': 'Task not found'}, status=404)
-
-        task.delete()
-        return JsonResponse({'message': 'Task deleted successfully'}, status=200)
-    return JsonResponse({'error': 'Only DELETE requests are allowed'}, status=405)
+    if request.method != 'DELETE':
+        return JsonResponse({'error': 'Only DELETE requests are allowed'}, status=405)
+    try:
+        tasks.delete_task(request.user, task_id)
+    except Task.DoesNotExist:
+        return JsonResponse({'error': 'Task not found'}, status=404)
+    return JsonResponse({'message': 'Task deleted successfully'})
 
 
 @login_required
 def list_tasks(request):
-    category = request.GET.get('category', None)
-
-    if category:
-        tasks = Task.objects.filter(user=request.user, category=category, status__in=['pending', 'in_progress']).order_by('-created_at')
-    else:
-        tasks = Task.objects.filter(user=request.user, status__in=['pending', 'in_progress']).order_by('-created_at')
-
-    task_list = [
-        {
-            'id': task.id,
-            'title': task.title,
-            'description': task.description,
-            'status': task.status,
-            'category': task.category
-        } for task in tasks
-    ]
-
-    return JsonResponse({'tasks': task_list}, status=200)
+    task_list = tasks.list_tasks(request.user, category=request.GET.get('category'))
+    return JsonResponse({'tasks': task_list})
 
 
 @login_required
 def task_detail(request, task_id):
-    task = Task.objects.filter(id=task_id, user=request.user).first()
-    if task:
-        task_data = {
-            'id': task.id,
-            'title': task.title,
-            'description': task.description,
-            'status': task.status,
-            'category': task.category,
-            'created_at': task.created_at,
-            'updated_at': task.updated_at
-        }
-        return JsonResponse({'task': task_data}, status=200)
-    return JsonResponse({'error': 'Task not found'}, status=404)
+    try:
+        task = tasks.get_task(request.user, task_id)
+    except Task.DoesNotExist:
+        return JsonResponse({'error': 'Task not found'}, status=404)
+    return JsonResponse({'task': tasks.task_data(task, detailed=True)})
+
 
 
 def login_signin(request):

@@ -44,6 +44,7 @@ class PageTests(TestCase):
                 self.assertEqual(response.context['next_url'], reverse('home'))
 
     def test_empty_faq_has_a_fallback_without_creating_records(self):
+        FAQ.objects.all().delete()
         response = self.client.get('/faqs_api/')
         self.assertEqual(response.json()['faqs'][0]['question'], 'No questions available')
         self.assertFalse(FAQ.objects.exists())
@@ -171,3 +172,35 @@ class TaskApiTests(TestCase):
             self.assertEqual(self.client.get(path).status_code, 405)
         response = self.client.post('/tasks/create/', {}, content_type='application/json')
         self.assertEqual(response.status_code, 400)
+
+    def test_validation_keeps_invalid_tasks_out_of_the_list(self):
+        for payload in (
+            {'title': '   '}, {'title': 12}, {'title': 'a' * 256},
+            {'title': 'New', 'category': 'unknown'}, {'title': 'New', 'category': []},
+            {'title': 'New', 'description': {}},
+        ):
+            with self.subTest(payload=payload):
+                response = self.client.post('/tasks/create/', payload, content_type='application/json')
+                self.assertEqual(response.status_code, 400)
+                self.assertIn('error', response.json())
+        self.assertEqual(Task.objects.count(), 1)
+        for payload in ({'status': 'lost'}, {'title': ''}, {'description': False}):
+            with self.subTest(payload=payload):
+                response = self.client.put(self.base + 'update/', payload, content_type='application/json')
+                self.assertEqual(response.status_code, 400)
+                self.assertIn('error', response.json())
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.status, 'pending')
+        self.assertEqual(self.task.description, 'details')
+
+    def test_partial_update_can_clear_a_description_and_cannot_change_owner(self):
+        response = self.client.put(self.base + 'update/', {'description': '', 'user': self.other.pk},
+                                   content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.title, 'Test task')
+        self.assertEqual(self.task.description, '')
+        self.assertEqual(self.task.user_id, self.owner.pk)
+
+    def test_out_of_range_task_ids_are_missing(self):
+        self.assertEqual(self.client.get('/tasks/999999999999999999999999/').status_code, 404)
