@@ -1,21 +1,62 @@
-{% extends "base.html" %}
+{% extends "error.html" %}
 {% load static %}
+
 {% block title %}Unexpected Error 500 · ToDoList{% endblock %}
-{% block alerts %}{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'css/500.css' %}">{% endblock %}
+{% block error_styles %}<link rel="stylesheet" href="{% static 'css/500.css' %}">{% endblock %}
 {% block scripts %}<script defer src="{% static 'js/500.js' %}"></script>{% endblock %}
 {% block body_class %}loading{% endblock %}
+{% block code %}500{% endblock %}
+{% block headline %}Unexpected <span>error.</span>{% endblock %}
+{% block explanation %}The server couldn’t finish your request. Give it a moment, then try again or return home.{% endblock %}
+{% block extra_action %}
+{% if request.method == 'GET' %}
+<button class="btn btn-outline" type="button" id="retry-page" hidden>
+    <i class="fas fa-rotate-right" aria-hidden="true"></i> Try again
+</button>
+{% else %}
+<a class="btn btn-outline" href="{% url 'faqs' %}">FAQs <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+{% endif %}
+{% endblock %}
+{% block notice %}
+<p id="redirect-notice" hidden>
+    Returning home in <time datetime="PT2M">2:00</time>.
+    <button type="button" id="cancel-redirect">Stay here</button>
+</p>
+{% endblock %}
 
-{% block content %}
-<main class="wrap">
-    <h1>500</h1>
-    <h2>Unexpected Error <b>:(</b></h2>
-    <div class="gears" aria-hidden="true">
-        <div class="gear one"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
-        <div class="gear two"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
-        <div class="gear three"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
-    </div>
-    <a class="btn" id="home-link" href="{% url 'home' %}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Home</a>
-    <p id="redirect-notice" hidden>Returning home in two minutes. <button type="button" id="cancel-redirect">Stay here</button></p>
-</main>
+{% block illustration %}
+<svg viewBox="0 0 520 480" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+    <defs>
+        <linearGradient id="chassis" x2=".8" y2="1">
+            <stop stop-color="var(--error-404-home)"/>
+            <stop offset="1" stop-color="var(--main-color)"/>
+        </linearGradient>
+        <linearGradient id="screen" x2="1" y2=".7">
+            <stop stop-color="var(--phone-screen-hover)"/>
+            <stop offset="1" stop-color="var(--main-color)"/>
+        </linearGradient>
+    </defs>
+    <g stroke="var(--social-hover-bg-color)" stroke-width="3">
+        <path d="M15 207H84M109 134H55V90M65 296H27V253M418 147H466V70M434 201H496M428 253H484V301"/>
+        <circle cx="15" cy="207" r="6"/><circle cx="55" cy="85" r="6"/>
+        <circle cx="27" cy="247" r="6"/><circle cx="496" cy="201" r="6"/>
+        <circle cx="484" cy="307" r="6"/><circle cx="466" cy="64" r="6"/>
+    </g>
+    <rect x="82" y="65" width="370" height="300" rx="36" fill="var(--social-hover-bg-color)"/>
+    <rect x="69" y="52" width="370" height="300" rx="36" fill="url(#chassis)" stroke="currentColor" stroke-width="4"/>
+    <rect x="95" y="80" width="318" height="195" rx="20" fill="url(#screen)" stroke="var(--social-hover-bg-color)" stroke-width="3"/>
+    <text class="server-code" x="119" y="221">500</text>
+    <g class="server-face" stroke="currentColor" stroke-width="10">
+        <path d="M321 149v17M369 149v17M320 209q25 -32 50 0"/>
+    </g>
+    <path d="M116 311h8M146 311h8M176 311h8" stroke="currentColor" stroke-width="12"/>
+    <path d="M348 311h44" stroke="var(--copy)" stroke-width="9"/>
+    <path d="M266 41l8 -28M295 43l18 -21M234 41l-11 -24M68 394h28M82 380v28M452 380h20M462 370v20"
+          stroke="currentColor" stroke-width="4"/>
+</svg>
+<div class="gears">
+    <div class="gear one"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+    <div class="gear two"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+    <div class="gear three"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+</div>
 {% endblock %}

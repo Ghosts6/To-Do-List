@@ -1,33 +1,30 @@
-main {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-32);
-  padding-block: 64px;
-}
-.text { text-align: center; }
 .error {
-  width: max-content;
-  margin-inline: auto;
-  padding-right: 8px;
-  border-right: var(--border-4) solid var(--error-404-cursor);
-  color: var(--error-404-text);
-  font-size: clamp(2.75rem, 13vw, 6.5rem);
+  padding-right: 6px;
+  border-right: 2px solid var(--error-404-cursor);
   overflow: hidden;
   white-space: nowrap;
 }
-.text p { font: 500 clamp(1.25rem, 4vw, 1.75rem)/1.5 var(--font-section); margin-top: 16px; }
-.btn {
+.missing-code {
+  font: 700 100px var(--font-section);
+  letter-spacing: -.045em;
+  fill: var(--copy);
+}
+#home-link {
   border: 2px solid var(--error-404-home-border-hover);
   background: var(--error-404-home);
   color: var(--copy);
 }
-.btn:hover, .btn:focus-visible { background: var(--error-404-home-border-hover); color: var(--copy); }
-.btn:active { background: var(--error-404-home-active); }
+#home-link:is(:hover, :focus-visible) { background: var(--error-404-home-border-hover); }
+#home-link:active { background: var(--error-404-home-active); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .error { animation: blink .6s step-end 6, typing 1.2s steps(9, end); }
-  @keyframes typing { from { max-width: 0; } to { max-width: 9ch; } }
+  .error { animation: blink .6s step-end 6, typing .95s steps(9, end); }
+  .lens { animation: searching 5s ease-in-out infinite; }
+  @keyframes typing { from { max-width: 0; } to { max-width: 13ch; } }
   @keyframes blink { 50% { border-color: transparent; } }
+  @keyframes searching {
+    0%, 100% { transform: translate(0, 0); }
+    35% { transform: translate(-28px, -12px); }
+    70% { transform: translate(12px, -25px); }
+  }
 }

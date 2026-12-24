@@ -1,15 +1,52 @@
-{% extends "base.html" %}
+{% extends "error.html" %}
 {% load static %}
-{% block title %}Error 404 · ToDoList{% endblock %}
-{% block alerts %}{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'css/404.css' %}">{% endblock %}
 
-{% block content %}
-<main class="wrap">
-    <div class="text">
-        <h1 class="error">Error 404</h1>
-        <p>Page not found</p>
-    </div>
-    <a class="btn" href="{% url 'home' %}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Home</a>
-</main>
+{% block title %}Page not found · Error 404 · ToDoList{% endblock %}
+{% block error_styles %}<link rel="stylesheet" href="{% static 'css/404.css' %}">{% endblock %}
+{% block code %}404{% endblock %}
+{% block headline %}Page <span>not found.</span>{% endblock %}
+{% block explanation %}We couldn’t find that page. Check the link or head back to your tasks to pick up where you left off.{% endblock %}
+{% block extra_action %}
+<a class="btn btn-outline" href="{% url 'profile' %}">My tasks <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+{% endblock %}
+
+{% block illustration %}
+<svg viewBox="0 0 520 480" fill="none" stroke-linejoin="round" stroke-linecap="round" focusable="false">
+    <defs>
+        <linearGradient id="page" x2=".9" y2="1">
+            <stop stop-color="var(--error-404-home)"/>
+            <stop offset="1" stop-color="var(--main-bg-color)"/>
+        </linearGradient>
+        <linearGradient id="lens" x2=".82" y2="1">
+            <stop stop-color="var(--phone-screen-hover)"/>
+            <stop offset="1" stop-color="var(--main-bg-color)"/>
+        </linearGradient>
+    </defs>
+    <g stroke="var(--social-hover-bg-color)" stroke-width="2">
+        <path d="M55 337C-28 285 46 222 118 192S479 79 490 170C498 228 407 228 426 136" stroke-dasharray="7 12"/>
+        <circle cx="55" cy="337" r="6"/>
+        <circle cx="425" cy="134" r="6"/>
+    </g>
+    <g transform="translate(106 58) rotate(-10 133 167)">
+        <path d="M32 11H194L276 93V323Q276 353 245 353H36Q6 353 6 323V43Q6 11 32 11Z" fill="var(--social-hover-bg-color)"/>
+        <path d="M30 0H188L268 80V312Q268 342 238 342H30Q0 342 0 312V30Q0 0 30 0Z"
+              fill="url(#page)" stroke="currentColor" stroke-width="4"/>
+        <path d="M188 0V58Q188 80 210 80H268Z" fill="currentColor" stroke="currentColor" stroke-width="4"/>
+        <path d="M33 49l10 10 20 -24M82 48h65" stroke="currentColor" stroke-width="7"/>
+        <path d="M34 83h112M34 257h146M34 287h92" stroke="var(--social-hover-bg-color)" stroke-width="8"/>
+        <text x="28" y="196" class="missing-code">404</text>
+    </g>
+    <g transform="translate(62 51) scale(.9)">
+        <g class="lens">
+            <path d="M390 356l72 79" stroke="var(--main-bg-color)" stroke-width="44"/>
+            <path d="M390 356l72 79" stroke="var(--social-hover-bg-color)" stroke-width="32"/>
+            <path d="M387 354l72 79" stroke="currentColor" stroke-width="24"/>
+            <circle cx="337" cy="303" r="90" stroke="var(--main-bg-color)" stroke-width="10" fill="url(#lens)"/>
+            <circle cx="337" cy="303" r="84" stroke="currentColor" stroke-width="12"/>
+            <path d="M282 279Q297 248 327 245" stroke="var(--copy)" stroke-width="5" opacity=".65"/>
+            <path d="M316 282l42 42M358 282l-42 42" stroke="var(--copy)" stroke-width="12"/>
+        </g>
+    </g>
+    <path d="M36 58h36M54 40v36M449 254h24M461 242v24M88 414h18M97 405v18" stroke="currentColor" stroke-width="4"/>
+</svg>
 {% endblock %}

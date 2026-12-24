@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block alerts %}{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/error.css' %}">
+{% block error_styles %}{% endblock %}
+{% endblock %}
+
+{% block header %}
+<header class="wrap error-header">
+    {% include "includes/brand.html" %}
+    <button class="motion-toggle" type="button" hidden>
+        <i class="fas fa-pause" aria-hidden="true"></i> <span>Pause motion</span>
+    </button>
+</header>
+{% endblock %}
+
+{% block content %}
+<main class="wrap error-layout">
+    <div class="error-art" aria-hidden="true">
+        {% block illustration %}{% endblock %}
+    </div>
+    <div class="error-copy">
+        <div class="eyebrow"><span class="error">Error {% block code %}{% endblock %}</span></div>
+        <h1>{% block headline %}{% endblock %}</h1>
+        <p>{% block explanation %}{% endblock %}</p>
+        <div class="error-actions">
+            <a class="btn" id="home-link" href="{% url 'home' %}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Home</a>
+            {% block extra_action %}{% endblock %}
+        </div>
+        {% block notice %}{% endblock %}
+    </div>
+</main>
+{% endblock %}
