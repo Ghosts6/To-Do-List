@@ -21,7 +21,8 @@
   word-spacing: .04em;
   line-height: 1.06;
 }
-.intro :where(h1) span { color: var(--accent); }
+.intro :where(h1) span { display: block; }
+.intro :where(h1) span:where(:last-child) { color: var(--accent); }
 .intro-FadeInBottom {
   max-width: 43ch;
   text-wrap: balance;
@@ -38,11 +39,31 @@
 .icon-container { margin-top: 24px; gap: 20px; }
 .icon-container a { gap: 8px; min-height: 44px; font-size: .9375rem; color: var(--muted); }
 .icon-container a:hover { color: var(--accent); }
-.icon-container .icon { font-size: 1.25rem; }
+.icon-container .icon { font-size: 1.25rem; transition: transform var(--ease), color var(--ease); }
+.icon-container a:is(:hover, :focus-visible) .icon {
+  transform: scale(1.14) translateY(-2px);
+  color: var(--copy);
+}
 .icon-container span { width: 1px; height: 16px; background: var(--control-border); }
 
-/* A single responsive coordinate system keeps both phones in the illustration. */
+/* One reversible transition carries both phones through the same arc. */
+@property --fold {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: true;
+}
+@property --pitch {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@property --yaw {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
 .phones {
+  --fold: 0;
   container-type: inline-size;
   position: relative;
   width: 100%;
@@ -50,7 +71,10 @@
   justify-self: center;
   aspect-ratio: 1;
   isolation: isolate;
+  touch-action: pan-y pinch-zoom;
+  transition: --fold 520ms cubic-bezier(.38, .06, .2, 1);
 }
+.phones.left-front { --fold: 1; }
 .phones::before {
   content: "";
   position: absolute;
@@ -59,6 +83,11 @@
   z-index: -1;
 }
 .card {
+  /* The arc peaks halfway through the turn, leaving room to swap depth. */
+  --arc: calc(4 * var(--fold) * (1 - var(--fold)));
+  --tilt: calc(20deg * var(--arc));
+  --light-x: 50%;
+  --light-y: 15%;
   position: absolute;
   padding: 1.25cqw;
   border-radius: 8cqw;
@@ -66,7 +95,11 @@
   background: var(--main-bg-color);
   box-shadow: 0 0 0 .34cqw var(--surface-hover), .6cqw .4cqw .1cqw var(--control-border),
     1.2cqw 2.5cqw 5cqw rgba(0, 0, 0, .7), 0 0 10cqw rgba(0, 255, 0, .06);
-  transition: transform var(--ease-slow), box-shadow var(--ease-slow);
+  transform: translate(var(--x), var(--y)) perspective(160cqw) rotateX(var(--pitch, 0deg))
+    rotateY(calc(var(--yaw, 0deg) + var(--pivot))) rotateZ(var(--angle)) scale(var(--size));
+  transition: --pitch var(--ease-fast), --yaw var(--ease-fast), translate var(--ease-slow),
+    rotate 320ms ease, box-shadow var(--ease-slow), border-color var(--ease);
+  user-select: none;
 }
 .card::before, .card::after {
   content: "";
@@ -79,25 +112,38 @@
 .card::before { left: -.8cqw; top: 25%; height: 7cqw; }
 .card::after { right: -.9cqw; top: 30%; height: 10cqw; }
 .left-card {
+  --angle: calc(-10deg + 5deg * var(--fold) + 6deg * var(--arc));
+  --pivot: var(--tilt);
+  --x: calc(-1.75cqw * var(--fold) - 3cqw * var(--arc));
+  --y: calc(-2cqw * var(--fold) - 1.5cqw * var(--arc));
+  --size: calc(1 + .03 * var(--fold) - .035 * var(--arc));
+  --enter-x: 16cqw;
+  z-index: calc(var(--fold));
   width: 43%;
   height: 84%;
-  left: 8%;
+  left: 6%;
   top: 8%;
-  transform: rotate(-13deg);
 }
 .right-card {
+  --angle: calc(10deg + 1deg * var(--fold) - 9deg * var(--arc));
+  --pivot: calc(-1 * var(--tilt));
+  --x: calc(1cqw * var(--fold) + 3.5cqw * var(--arc));
+  --y: calc(1cqw * var(--fold) + 1.25cqw * var(--arc));
+  --size: calc(1 - .055 * var(--fold) - .035 * var(--arc));
+  --enter-x: -16cqw;
+  z-index: 0;
   width: 46%;
   height: 91%;
-  right: 8%;
+  right: 6%;
   top: 6%;
-  transform: rotate(11deg);
 }
 .card-int {
+  position: relative;
   height: 100%;
   border: 1px solid var(--divider);
   border-radius: 6.8cqw;
   background-image: var(--phone-screen);
-  background-size: 145% 145%;
+  background-size: 175% 175%;
   background-position: 40% 35%;
   overflow: hidden;
   transition: background-position var(--ease-slow);
@@ -105,17 +151,29 @@
 .left-card .card-int {
   background-image: radial-gradient(ellipse at center, #002600, #000d00 60%, var(--main-bg-color));
 }
+.card-int::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--light-x, 50%) var(--light-y, 15%),
+    rgba(255, 255, 255, .11), transparent 48%);
+  opacity: 0;
+  transition: opacity var(--ease);
+  pointer-events: none;
+}
 .card-int::after {
   content: "";
   position: absolute;
-  bottom: 3.2cqw;
+  bottom: 2cqw;
   left: 33%;
   width: 34%;
   height: .65cqw;
   background: var(--copy);
   border-radius: var(--radius-pill);
+  pointer-events: none;
 }
 .top {
+  pointer-events: none;
   position: absolute;
   top: 3.2cqw;
   left: 33%;
@@ -140,6 +198,7 @@
 .speaker { width: 45%; height: .65cqw; background: var(--phone-speaker); border-radius: 2px; }
 
 .image-text, .todo-list {
+  width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -148,9 +207,16 @@
   gap: 4cqw;
   text-align: center;
   font-family: var(--font-section);
+  border-radius: inherit;
 }
-.image-text { padding-right: 5cqw; }
+.image-text, #phone-demo {
+  position: absolute;
+  inset: 0;
+  transition: transform var(--ease-slow), opacity var(--ease), visibility 0s;
+}
+.image-text:focus-visible, .todo-list:focus-visible { outline-offset: -4px; }
 .logo-orbit {
+  position: relative;
   width: 23cqw;
   aspect-ratio: 1;
   display: grid;
@@ -158,10 +224,27 @@
   border-radius: 50%;
   border: 1px solid rgba(0, 255, 0, .24);
   box-shadow: 0 0 0 3cqw rgba(0, 255, 0, .04), 0 0 0 6cqw rgba(0, 255, 0, .02);
-  margin-bottom: 3cqw;
+  margin: 2cqw 0 1cqw;
 }
-.card-image { width: 11cqw; aspect-ratio: 265 / 340; }
-.card .text { font-size: 4.8cqw; line-height: 1.2; font-weight: 600; letter-spacing: -.025em; }
+.logo-orbit::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  border: 1px solid transparent;
+  border-top-color: var(--accent);
+  border-bottom-color: var(--social-hover-bg-color);
+  border-radius: 50%;
+  transform: rotate(28deg);
+  opacity: .65;
+}
+.card-image { width: 11cqw; aspect-ratio: 265 / 340; transition: transform var(--ease-slow); }
+.card .text {
+  font-size: 4.8cqw;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -.025em;
+  transition: transform var(--ease-slow);
+}
 .card .hidden {
   display: block;
   margin-top: 1.8cqw;
@@ -170,10 +253,12 @@
   font-weight: 500;
   line-height: 1.5;
   letter-spacing: 0;
-  transition: color var(--ease);
+  transition: color var(--ease), transform var(--ease-slow);
 }
-.left-card .hidden { max-width: 20cqw; margin-inline: auto; }
-.start-btn {
+.start-label, .preview-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: max(44px, 8cqw);
   width: 70%;
   padding: 1.6cqw;
@@ -181,7 +266,18 @@
   border-radius: var(--radius-pill);
   font-size: max(.875rem, 2.7cqw);
 }
-.start-btn i { font-size: .9em; }
+.preview-label {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: max(.75rem, 2.5cqw);
+  width: 85%;
+  white-space: nowrap;
+}
+.start-label i, .preview-label i { font-size: .9em; transition: transform var(--ease); }
+.card:where(:hover, :focus-within) :where(.start-label, .preview-label) i { transform: translateX(.7cqw); }
+.card:has(:focus-visible) { border-color: var(--soft-blue); }
+.card:active .start-label { transform: scale(.97); }
+
 .checklist-art {
   position: relative;
   display: grid;
@@ -240,10 +336,77 @@
   border-radius: 1cqw;
   background: currentColor;
 }
-@media (hover: hover) {
-  .left-card:hover { transform: rotate(-16deg) translateY(-8px); }
-  .right-card:hover { transform: rotate(8deg) translateY(-8px); }
-  .card:hover .card-int { background-position: 90% 80%; }
+/* The demo is a self-contained, temporary checklist on the first phone. */
+.left-card.is-open { rotate: 4deg; }
+.image-text[inert], #phone-demo[inert] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-12%) scale(.96);
+  transition-delay: 0s, 0s, 200ms;
+}
+#phone-demo[inert] { transform: translateX(12%) scale(.96); }
+#phone-demo {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 3cqw;
+  font: 500 max(.6875rem, 2.5cqw)/1.4 var(--font-section);
+}
+.demo-back, #phone-demo label {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  min-height: max(28px, 8cqw);
+  cursor: pointer;
+}
+.demo-back {
+  align-self: flex-start;
+  color: var(--accent);
+  margin-bottom: 2cqw;
+}
+#phone-demo strong { font-size: 4.7cqw; letter-spacing: -.04em; }
+#phone-demo output { color: var(--muted); margin-block: 1cqw; }
+#phone-demo progress {
+  width: 100%;
+  height: 1.2cqw;
+  accent-color: var(--accent);
+  margin-bottom: 3cqw;
+}
+#phone-demo input {
+  appearance: none;
+  margin: 0;
+  width: 3.9cqw;
+  height: 3.9cqw;
+  border-radius: 1cqw;
+  border: 1px solid var(--muted);
+  cursor: pointer;
+}
+#phone-demo input:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+#phone-demo input:checked::before {
+  content: "";
+  display: block;
+  width: 2.5cqw;
+  height: 1.4cqw;
+  border-left: .55cqw solid var(--main-bg-color);
+  border-bottom: .55cqw solid var(--main-bg-color);
+  transform: translate(.45cqw, .75cqw) rotate(-45deg);
+}
+#phone-demo input:checked + span { color: var(--muted); text-decoration: line-through; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not(.motion-paused) .card:hover {
+    translate: 0 -1.4cqw;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 .34cqw var(--surface-hover), .6cqw .4cqw .1cqw var(--control-border),
+      1.2cqw 3.5cqw 6cqw rgba(0, 0, 0, .8), 0 0 12cqw rgba(0, 255, 0, .18);
+  }
+  html:not(.motion-paused) .card:hover .card-int { background-position: 90% 80%; }
+  html:not(.motion-paused) .card:hover .card-int::before { opacity: 1; }
 }
 .card:is(:hover, :focus-within) .hidden { color: var(--accent); }
 
@@ -279,12 +442,29 @@ main h2 { margin: 16px 0 24px; }
 .guest-note { margin-top: 24px; }
 .to-do-form { min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .intro-typing { animation: typing .9s steps(21, end), cursor .8s step-end 4 forwards; }
-  .intro-FadeInBottom { animation: fadeUp var(--ease-slow); }
-  .phones { animation: fadeUp var(--ease-slow); }
+  .intro-typing { animation: typing 1.25s steps(21, end), cursor .65s step-end 5 forwards; }
+  .intro h1 span { animation: rise .55s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .intro h1 span:last-child { animation-delay: .09s; }
+  .intro-FadeInBottom { animation: fadeUp .42s .18s backwards; }
+  .hero-actions { animation: fadeUp .42s .26s backwards; }
+  .icon-container { animation: fadeUp .42s .34s backwards; }
+  .card { animation: unfold .74s cubic-bezier(.2, .85, .18, 1) backwards; }
+  .right-card { animation-delay: .1s; }
+  .logo-orbit::before { animation: orbit 9s linear infinite; }
+  html:not(.motion-paused) .card:is(:hover, :focus-within) .text { transform: translateY(-1.2cqw); }
+  html:not(.motion-paused) .card:is(:hover, :focus-within) .hidden { transform: translateY(.8cqw); }
+  html:not(.motion-paused) .image-text:is(:hover, :focus-visible) .card-image {
+    transform: perspective(48cqw) rotateY(24deg) rotateZ(8deg) scale(1.12);
+  }
   @keyframes typing { from { max-width: 0; } to { max-width: 24ch; } }
   @keyframes cursor { 50%, 100% { border-color: transparent; } }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(.48em); clip-path: inset(0 0 100%); }
+    to { clip-path: inset(0 0 -30%); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } }
+  @keyframes unfold {
+    from { opacity: 0; transform: perspective(160cqw) translate(var(--enter-x), 12cqw) rotateY(24deg) rotateZ(0); }
+  }
+  @keyframes orbit { to { transform: rotate(388deg); } }
 }
 
 @media (max-width: 960px) {
@@ -311,9 +491,12 @@ main h2 { margin: 16px 0 24px; }
   .card .text { font-size: 5cqw; }
   .card .hidden { font-size: 2.9cqw; }
   .checklist-art { height: 29cqw; }
-  .start-btn { min-height: 40px; }
+  .start-label, .preview-label { min-height: 40px; }
 }
 @media (max-width: 360px) {
   .hero-actions { gap: 8px; }
   .hero-actions .btn { padding-inline: 12px; }
+}
+@container (max-width: 416px) {
+  .preview-label { gap: 1.2cqw; font-size: max(.6875rem, 2.9cqw); }
 }

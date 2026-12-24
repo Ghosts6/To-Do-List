@@ -15,7 +15,9 @@
     <section class="intro wrap" aria-labelledby="hero-heading">
         <div class="intro-content">
             <div class="eyebrow"><span class="intro-typing">To Do List by ghosts6</span></div>
-            <h1 id="hero-heading">Your day,<br><span>organized.</span></h1>
+            <h1 id="hero-heading">
+                <span>Your day,</span> <span>organized.</span>
+            </h1>
             <p class="intro-FadeInBottom">
                 Turn a busy day into a clear list. Organize tasks by category, track progress, and pick up where you left off.
             </p>
@@ -36,30 +38,40 @@
         <div class="phones">
             <div class="card left-card">
                 <div class="card-int">
-                    <div class="image-text">
-                        <div class="logo-orbit">
+                    <button class="image-text" type="button" aria-controls="phone-demo" aria-expanded="false">
+                        <span class="logo-orbit">
                             <svg class="card-image" aria-hidden="true" focusable="false" viewBox="0 0 265 340">
                                 <use href="#brand-k"/>
                             </svg>
-                        </div>
-                        <div class="text">Welcome<span class="hidden">To the ToDoList App</span></div>
+                        </span>
+                        <span class="text">Welcome<span class="hidden">To the<br>ToDoList App</span></span>
+                        <span class="preview-label">Try demo <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                    </button>
+                    <div id="phone-demo" role="group" aria-label="Task demo" inert>
+                        <button type="button" class="demo-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back</button>
+                        <strong>Demo list</strong>
+                        <output>0 of 3 done</output>
+                        <progress max="3" value="0" aria-label="Demo progress"></progress>
+                        <label><input type="checkbox"><span>Plan my day</span></label>
+                        <label><input type="checkbox"><span>Read emails</span></label>
+                        <label><input type="checkbox"><span>Take a walk</span></label>
                     </div>
                 </div>
                 {% include "includes/phone_top.html" %}
             </div>
             <div class="card right-card">
                 <div class="card-int">
-                    <div class="todo-list">
-                        <div class="checklist-art" aria-hidden="true"
-                             data-module="{% static 'js/checklist.mjs' %}"
-                             data-three="{% static 'vendor/three/three.min.mjs' %}">
-                            <div class="checklist-static">
+                    <button class="todo-list start-btn" type="button">
+                        <span class="checklist-art" aria-hidden="true"
+                              data-module="{% static 'js/checklist.mjs' %}"
+                              data-three="{% static 'vendor/three/three.min.mjs' %}">
+                            <span class="checklist-static">
                                 <span></span><span></span><span></span>
-                            </div>
-                        </div>
-                        <div class="text">To Do List<span class="hidden">Press Start to<br>create a task.</span></div>
-                        <button class="start-btn btn" type="button">Start <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
-                    </div>
+                            </span>
+                        </span>
+                        <span class="text">To Do List<span class="hidden">Press Start to<br>create a task.</span></span>
+                        <span class="start-label btn">Start <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                    </button>
                 </div>
                 {% include "includes/phone_top.html" %}
             </div>
