@@ -26,7 +26,20 @@
 </head>
 <body class="{% block body_class %}{% endblock %}">
     {% include "includes/brand_mark.html" %}
-    <div id="particles-js" aria-hidden="true" data-source="{% static 'vendor/particles/particles.min.js' %}"></div>
+    <div id="particles-js" aria-hidden="true" data-source="{% static 'vendor/particles/particles.min.js' %}">
+        <svg class="particle-shapes" viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice">
+            <g>
+                <path d="M68 280l10 -16 10 16zM777 204l8 -8 8 8 -8 8zM1336 590l8 -12 8 12z"/>
+                <circle cx="620" cy="720" r="7"/>
+                <path d="M330 854l5 5 10 -12M1216 130h14m-7 -7v14"/>
+            </g>
+            <g>
+                <path d="M195 151l6 6 11 -14M610 300h14m-7 -7v14M808 827l10 -16 10 16z"/>
+                <circle cx="1360" cy="340" r="6"/>
+                <path d="M61 704l8 -8 8 8 -8 8zM1050 880l6 6 11 -14"/>
+            </g>
+        </svg>
+    </div>
     {% block header %}{% endblock %}
     {% block content %}{% endblock %}
     {% block footer %}{% endblock %}
