@@ -44,7 +44,7 @@ class Task(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
-    category = models.CharField(max_length=50, choices=CATEGORY_CHOICES, default='work')  
+    category = models.CharField(max_length=50, default='work')
     user = models.ForeignKey(User, on_delete=models.CASCADE)
 
     def __str__(self):
@@ -68,3 +68,8 @@ class FAQ(models.Model):
 
     def __str__(self):
         return self.question
+
+class CategoryPreferences(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    order = models.JSONField(default=list)
+    custom = models.JSONField(default=dict)

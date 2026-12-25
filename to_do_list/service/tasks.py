@@ -1,7 +1,10 @@
 """Task operations shared by the Django views and the local command line."""
 
+from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+from django.db import transaction
 
+from . import categories
 from .models import Task
 
 
@@ -23,10 +26,18 @@ def _validate(data):
             raise InvalidTask(f'Invalid {key}. {exc.messages[0]}') from exc
 
 
+def validate_category(user, fields):
+    if 'category' in fields:
+        User.objects.select_for_update().get(pk=user.pk)
+        fields['category'] = categories.resolve(user, fields['category'])
+
+
+@transaction.atomic
 def create_task(user, data):
     fields = {'title': data.get('title'), 'description': data.get('description')}
     if 'category' in data:
         fields['category'] = data['category']
+    validate_category(user, fields)
     _validate(fields)
     return Task.objects.create(user=user, **fields)
 
@@ -38,9 +49,11 @@ def get_task(user, task_id):
         raise Task.DoesNotExist from exc
 
 
+@transaction.atomic
 def update_task(user, task_id, data):
     task = get_task(user, task_id)
-    changes = {key: data[key] for key in ('title', 'description', 'status') if key in data}
+    changes = {key: data[key] for key in ('title', 'description', 'status', 'category') if key in data}
+    validate_category(user, changes)
     _validate(changes)
     if changes:
         for key, value in changes.items():
@@ -69,7 +82,7 @@ def task_data(task, *, detailed=False):
 def list_tasks(user, *, category=None, status=None, include_completed=False, detailed=False):
     tasks = Task.objects.filter(user=user)
     if category:
-        tasks = tasks.filter(category=category)
+        tasks = tasks.filter(category=categories.resolve(user, category))
     if status:
         tasks = tasks.filter(status=status)
     elif not include_completed:

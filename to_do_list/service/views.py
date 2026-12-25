@@ -19,7 +19,9 @@ from django.utils.http import (
     urlsafe_base64_encode,
 )
 
-from service import tasks
+from django.views.decorators.http import require_POST
+
+from service import categories, tasks
 from service.models import FAQ, Task, UserProfile
 
 
@@ -31,7 +33,7 @@ def json_body(request):
     return data if isinstance(data, dict) else None
 
 
-def task_page_context():
+def task_page_context(user):
     icons = {
         'work': 'briefcase',
         'personal': 'user',
@@ -42,15 +44,15 @@ def task_page_context():
     }
     return {
         'categories': [
-            {'key': key, 'label': label, 'icon': icons.get(key, 'folder')}
-            for key, label in Task.CATEGORY_CHOICES
+            {**row, 'icon': icons.get(row['key'], 'folder')}
+            for row in categories.listing(user)
         ],
         'statuses': Task.STATUS_CHOICES,
     }
 
 
 def home(request):
-    return render(request, 'home.html', task_page_context())
+    return render(request, 'home.html', task_page_context(request.user))
 
 
 def about_app(request):
@@ -59,7 +61,7 @@ def about_app(request):
 
 @login_required
 def profile(request):
-    return render(request, 'profile.html', task_page_context())
+    return render(request, 'profile.html', task_page_context(request.user))
 
 
 @login_required
@@ -71,7 +73,7 @@ def create_task(request):
         return JsonResponse({'error': 'Invalid JSON data.'}, status=400)
     try:
         task = tasks.create_task(request.user, data)
-    except tasks.InvalidTask as exc:
+    except (tasks.InvalidTask, categories.InvalidCategory) as exc:
         return JsonResponse({'error': str(exc)}, status=400)
     return JsonResponse({'id': task.id, 'title': task.title, 'category': task.category}, status=201)
 
@@ -87,7 +89,7 @@ def update_task(request, task_id):
         task = tasks.update_task(request.user, task_id, data)
     except Task.DoesNotExist:
         return JsonResponse({'error': 'Task not found'}, status=404)
-    except tasks.InvalidTask as exc:
+    except (tasks.InvalidTask, categories.InvalidCategory) as exc:
         return JsonResponse({'error': str(exc)}, status=400)
     return JsonResponse({'id': task.id, 'title': task.title, 'status': task.status})
 
@@ -105,7 +107,10 @@ def delete_task(request, task_id):
 
 @login_required
 def list_tasks(request):
-    task_list = tasks.list_tasks(request.user, category=request.GET.get('category'))
+    try:
+        task_list = tasks.list_tasks(request.user, category=request.GET.get('category'))
+    except categories.InvalidCategory as exc:
+        return JsonResponse({'error': str(exc)}, status=400)
     return JsonResponse({'tasks': task_list})
 
 
@@ -293,3 +298,17 @@ def faqs_api(request):
 
 def faqs(request):
     return render(request, 'faqs.html')
+
+
+@login_required
+@require_POST
+def manage_categories(request):
+    data = request.POST
+    try:
+        categories.change(request.user, data.get('action'), data.get('key', ''),
+                          data.get('name', ''), data.get('position', request.GET.get('position')))
+    except categories.InvalidCategory as exc:
+        context = task_page_context(request.user)
+        context['category_error'] = str(exc)
+        return render(request, 'profile.html', context, status=400)
+    return redirect(reverse('profile') + '#categories')
