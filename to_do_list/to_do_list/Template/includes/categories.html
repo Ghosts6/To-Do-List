@@ -1,0 +1,37 @@
+<button type="button" class="btn btn-outline" id="manage-categories" aria-haspopup="dialog">Manage categories</button>
+<dialog id="categories" class="panel-surface" aria-labelledby="category-heading">
+    <div class="category-actions">
+        <h2 id="category-heading">Manage categories</h2>
+        <button type="button" class="btn btn-outline" id="close-categories">Close</button>
+    </div>
+    {% if category_error %}<p role="alert">{{ category_error }}</p>{% endif %}
+    <form method="post" action="{% url 'manage_categories' %}" class="category-actions">
+        {% csrf_token %}
+        <input class="input" name="name" maxlength="50" required placeholder="New category" aria-label="New category name">
+        <button class="btn" name="action" value="add">Add</button>
+    </form>
+    <form method="post" action="{% url 'manage_categories' %}" class="category-actions">
+        {% csrf_token %}
+        <button class="btn btn-outline" name="action" value="az">A–Z</button>
+        <button class="btn btn-outline" name="action" value="za">Z–A</button>
+        <button class="btn btn-outline" name="action" value="reset">Reset order</button>
+    </form>
+    <p>Move tasks out of a custom category before deleting it.</p>
+    {% for category in categories %}
+    <form method="post" action="{% url 'manage_categories' %}" class="category-actions">
+        {% csrf_token %}
+        <input type="hidden" name="key" value="{{ category.key }}">
+        {% if category.custom %}
+        <input class="input" name="name" value="{{ category.label }}" maxlength="50" required aria-label="Rename {{ category.label }}">
+        <button class="btn btn-outline" name="action" value="rename">Rename</button>
+        <button class="btn btn-outline" name="action" value="delete" formnovalidate>Delete</button>
+        {% else %}
+        <span>{{ category.label }}</span>
+        {% endif %}
+        <button class="btn btn-outline" name="action" value="move" formaction="{% url 'manage_categories' %}?position=up"
+                aria-label="Move {{ category.label }} up" formnovalidate {% if forloop.first %}disabled{% endif %}>↑</button>
+        <button class="btn btn-outline" name="action" value="move" formaction="{% url 'manage_categories' %}?position=down"
+                aria-label="Move {{ category.label }} down" formnovalidate {% if forloop.last %}disabled{% endif %}>↓</button>
+    </form>
+    {% endfor %}
+</dialog>

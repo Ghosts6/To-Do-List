@@ -18,11 +18,12 @@
             <span class="eyebrow">Profile</span>
             <h1><i class="fas fa-list-check" aria-hidden="true"></i> My Tasks</h1>
             <p>Organize your tasks by category.</p>
+            {% include "includes/categories.html" %}
         </div>
-        <dl class="summary" aria-label="Task totals" aria-live="polite" aria-atomic="true">
-            <div><dt>Active tasks</dt><dd id="count-active">–</dd></div>
-            <div><dt>Pending</dt><dd id="count-pending">–</dd></div>
-            <div><dt>In progress</dt><dd id="count-progress">–</dd></div>
+        <dl class="summary" aria-label="Task totals" aria-live="polite" aria-atomic="true" aria-busy="true">
+            <div><dt>Active tasks</dt><dd id="count-active">Loading</dd></div>
+            <div><dt>Pending</dt><dd id="count-pending">Loading</dd></div>
+            <div><dt>In progress</dt><dd id="count-progress">Loading</dd></div>
         </dl>
     </div>
 
@@ -93,12 +94,17 @@
     <template id="task-editor">
         <form class="task-editor">
             <label class="field">Task Title<input type="text" class="edit-input input" name="title" maxlength="255" required></label>
+            <label class="field">Category
+                <select class="input" name="category">
+                    {% for category in categories %}<option value="{{ category.key }}">{{ category.label }}</option>{% endfor %}
+                </select>
+            </label>
             <label class="field">Status
                 <select class="edit-select input" name="status">
                     {% for key, label in statuses %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
                 </select>
             </label>
-            <label class="field edit-description">Task Description<textarea name="description" class="edit-input input" rows="4" required></textarea></label>
+            <label class="field edit-description">Task Description (optional)<textarea name="description" class="edit-input input" rows="4"></textarea></label>
             <div class="editor-actions">
                 <button type="button" class="btn btn-outline discard-task" title="Discard Changes">
                     <i class="fas fa-times-circle" aria-hidden="true"></i> Discard

@@ -1,13 +1,21 @@
 (() => {
+    const manager = document.getElementById('categories');
+    document.getElementById('manage-categories').addEventListener('click', () => manager.showModal());
+    document.getElementById('close-categories').addEventListener('click', () => manager.close());
+    if (location.hash === '#categories' || manager.querySelector('[role="alert"]')) {
+        manager.showModal();
+        history.replaceState(null, '', location.pathname + location.search);
+    }
     const tabs = [...document.querySelectorAll('.tab-btn')];
     const tabList = document.querySelector('.task-nav');
     const panels = document.querySelector('.panels');
+    const summary = document.querySelector('.summary');
     const createForm = document.getElementById('create-task-form');
     const categories = new Map(tabs.slice(0, -1).map(tab => [
         tab.dataset.category, document.getElementById(tab.dataset.category).querySelector('.task-list')
     ]));
     const tasks = new Map();
-    const statuses = document.getElementById('task-editor').content.querySelector('select').options;
+    const statuses = document.getElementById('task-editor').content.querySelector('[name=status]').options;
     const narrow = matchMedia('(max-width: 880px)');
     const clone = id => document.getElementById(id).content.firstElementChild.cloneNode(true);
 
@@ -53,6 +61,7 @@
     });
 
     function updateCounts() {
+        summary.setAttribute('aria-busy', 'false');
         const active = [...tasks.values()];
         document.getElementById('count-active').textContent = active.length;
         document.getElementById('count-pending').textContent = active.filter(t => t.status === 'pending').length;
@@ -79,10 +88,15 @@
         status.querySelector('span').textContent = [...statuses].find(o => o.value === task.status)?.text || task.status;
     }
 
+    // A task can be created while the initial list is still in flight.
+    let latestRead = 0;
     async function loadTasks() {
+        const read = ++latestRead;
+        summary.setAttribute('aria-busy', 'true');
         for (const list of categories.values()) list.setAttribute('aria-busy', 'true');
         try {
             const data = await Todo.request('/tasks/');
+            if (read !== latestRead) return;
             tasks.clear();
             for (const list of categories.values()) list.replaceChildren();
             for (const task of data.tasks) {
@@ -94,6 +108,9 @@
             }
             updateCounts();
         } catch (error) {
+            if (read !== latestRead) return;
+            summary.setAttribute('aria-busy', 'false');
+            for (const total of summary.querySelectorAll('dd')) total.textContent = '?';
             for (const list of categories.values()) {
                 const message = clone('task-empty');
                 message.querySelector('p').textContent = error.message;
@@ -103,7 +120,9 @@
                 list.replaceChildren(message);
             }
         } finally {
-            for (const list of categories.values()) list.setAttribute('aria-busy', 'false');
+            if (read === latestRead) {
+                for (const list of categories.values()) list.setAttribute('aria-busy', 'false');
+            }
         }
     }
 
@@ -120,6 +139,7 @@
         const editor = clone('task-editor');
         editor.elements.title.value = task.title;
         editor.elements.description.value = task.description || '';
+        editor.elements.category.value = task.category;
         editor.elements.status.value = task.status;
         row.querySelector('.task-view').hidden = true;
         row.append(editor);
@@ -188,10 +208,11 @@
         const changes = {
             title: editor.elements.title.value.trim(),
             description: editor.elements.description.value.trim(),
+            category: editor.elements.category.value,
             status: editor.elements.status.value
         };
-        if (!changes.title || !changes.description) {
-            Todo.notify('error', 'Check the task details', 'Title and description cannot be empty.');
+        if (!changes.title) {
+            Todo.notify('error', 'Check the task details', 'Title cannot be empty.');
             return;
         }
         for (const field of editor.elements) field.disabled = true;
@@ -200,7 +221,12 @@
             if (changes.status === 'completed') {
                 removeTask(row, task);
             } else {
+                const moved = task.category !== changes.category;
                 Object.assign(task, changes);
+                if (moved) {
+                    categories.get(task.category).prepend(row);
+                    selectTab(task.category);
+                }
                 fillRow(row, task);
                 closeEditor(row);
                 updateCounts();

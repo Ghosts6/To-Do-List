@@ -25,6 +25,15 @@
   font-variant-numeric: tabular-nums;
 }
 .summary dt { font-size: .9375rem; color: var(--muted); }
+.summary[aria-busy="true"] dd {
+  width: 1.3em;
+  height: .85em;
+  margin-block: .2em;
+  overflow: hidden;
+  text-indent: 100%;
+  background: var(--surface-hover);
+  border-radius: var(--radius-8);
+}
 #count-active { color: var(--accent); }
 #count-progress { color: var(--soft-blue); }
 
@@ -56,6 +65,7 @@
   box-shadow: var(--elevation-subtle);
 }
 .tab-btn:where(:not(.btn)) i { width: 20px; text-align: center; }
+.tab-btn span { overflow-wrap: anywhere; }
 .tab-count { margin-left: auto; color: var(--muted); font-size: .875rem; }
 .active .tab-count { color: var(--accent); }
 .task-nav .btn { margin-top: 12px; }
@@ -177,3 +187,27 @@
   .summary dt { font-size: .8125rem; }
   .task-actions .icon-btn { min-width: 38px; }
 }
+
+#manage-categories { margin-top: 16px; }
+#categories {
+  width: min(680px, 94vw);
+  max-height: 85dvh;
+  padding: clamp(16px, 4vw, 32px);
+  color: var(--copy);
+  background: var(--main-bg-color);
+  border: 1px solid var(--divider);
+  overflow-wrap: anywhere;
+}
+#categories::backdrop { background: rgba(0, 0, 0, .75); }
+.category-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--divider);
+}
+.category-actions :is(h2, span, .input) { flex: 1 1 180px; }
+.category-actions .btn { min-width: 44px; padding-inline: 12px; }
+.category-actions button:disabled { opacity: .45; cursor: default; }
+#categories p { margin-top: 16px; color: var(--muted); }
