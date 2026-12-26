@@ -20,7 +20,7 @@
         <span class="sr-only">Search questions and answers</span>
         <input class="input" id="faq-search" type="search" placeholder="Search questions and answers" autocomplete="off">
     </label>
-    <p id="faq-status" class="sr-only" role="status"></p>
+    <p id="faq-status" role="status">Loading questions</p>
     <div id="faqContainer" aria-busy="true">
         <div class="faq-container panel-surface loading-faq">
             <div class="loading-line"></div><div class="loading-line"></div>
@@ -30,6 +30,9 @@
         <p></p>
         <button class="btn btn-outline" type="button"></button>
     </div>
+    <a id="back-to-search" href="#faq-search" hidden>
+        <i class="fas fa-arrow-up" aria-hidden="true"></i> Back to search
+    </a>
     <template id="faq-item">
         <div class="faq-container panel-surface">
             <h2><button class="question" type="button" aria-expanded="false">

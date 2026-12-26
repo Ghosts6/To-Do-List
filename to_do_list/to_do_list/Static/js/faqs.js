@@ -2,6 +2,7 @@
     const container = document.getElementById('faqContainer');
     const search = document.getElementById('faq-search');
     const status = document.getElementById('faq-status');
+    const back = document.getElementById('back-to-search');
     const empty = document.querySelector('.faq-empty');
 
     function showEmpty(message, label, action) {
@@ -10,7 +11,7 @@
         button.textContent = label;
         button.onclick = action;
         empty.hidden = false;
-        status.textContent = message;
+        back.hidden = true;
     }
 
     function filterQuestions() {
@@ -21,7 +22,10 @@
             if (!item.hidden) count++;
         }
         empty.hidden = true;
-        status.textContent = count + (count === 1 ? ' question' : ' questions');
+        const total = container.childElementCount;
+        const label = total === 1 ? ' question' : ' questions';
+        status.textContent = (query ? count + ' of ' : '') + total + label;
+        back.hidden = count < 8;
         if (!count) {
             showEmpty('No matching questions. Try another search.', 'Clear search', () => {
                 search.value = '';
@@ -59,6 +63,7 @@
         } catch (error) {
             container.replaceChildren();
             showEmpty(error.message, 'Try again', fetchFaqs);
+            status.textContent = 'Could not load questions.';
         } finally {
             container.setAttribute('aria-busy', 'false');
         }

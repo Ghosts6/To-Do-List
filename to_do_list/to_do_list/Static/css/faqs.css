@@ -1,6 +1,6 @@
 main.wrap { max-width: 880px; padding-bottom: var(--space-80); }
 .faqs h1 span { color: var(--accent); }
-.faq-search { position: relative; display: block; margin-bottom: var(--space-32); }
+.faq-search { position: relative; display: block; }
 .faq-search i {
   position: absolute;
   top: 50%;
@@ -9,6 +9,8 @@ main.wrap { max-width: 880px; padding-bottom: var(--space-80); }
   color: var(--muted);
 }
 .faq-search .input { padding: 16px 16px 16px 52px; border-radius: var(--radius-15); }
+#faq-status { margin-block: 16px; font-size: .9375rem; }
+#back-to-search { display: flex; align-items: center; gap: 12px; width: fit-content; margin: 32px auto 0; min-height: 48px; }
 #faqContainer { display: grid; gap: var(--space-16); }
 .faq-container {
   border-radius: var(--radius-15);

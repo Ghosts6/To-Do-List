@@ -31,7 +31,7 @@
                     <img src="{% static 'img/css.png' %}" alt="CSS">
                     <img src="{% static 'img/javascript.png' %}" alt="JavaScript">
                 </div>
-                <p>Django templates provide the HTML. CSS handles layout and animation, and JavaScript updates tasks and accounts through JSON endpoints.</p>
+                <p>Django templates provide the HTML. CSS handles layout and animation. JavaScript updates tasks through JSON endpoints, and Three.js draws the interactive checklist on Home.</p>
             </div>
         </div>
     </section>
@@ -104,6 +104,7 @@
                     <li>Home and Profile use the same creation form.</li>
                     <li>The API reads and updates the current user’s tasks.</li>
                     <li>Profile displays active tasks and updates totals.</li>
+                    <li>The <code>todo</code> command manages the same tasks from a terminal.</li>
                 </ul>
             </div>
             {% include "includes/diagram.html" with image="img/Task_Management_API.png" title="Task management" %}
