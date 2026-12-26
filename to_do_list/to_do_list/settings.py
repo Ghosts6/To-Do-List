@@ -23,7 +23,7 @@ SECRET_KEY = os.environ.get("SECRET_KEY")
 
 DEBUG = False
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = [host.strip() for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '*').split(',') if host.strip()]
 
 
 # Application definition
@@ -90,9 +90,19 @@ WSGI_APPLICATION = 'to_do_list.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': BASE_DIR / (os.environ.get('TODO_DATABASE') or 'db.sqlite3'),
     }
 }
+
+# LiveServerTestCase shares one connection between simultaneous requests when
+# SQLite is in memory. Use independent connections like the running website.
+if sys.argv[1:2] == ['test']:
+    import atexit
+    import tempfile
+
+    _test_dir = tempfile.TemporaryDirectory(prefix='todo-tests-')
+    atexit.register(_test_dir.cleanup)
+    DATABASES['default']['TEST'] = {'NAME': os.path.join(_test_dir.name, 'test.sqlite3')}
 
 
 # Password validation
@@ -127,8 +137,6 @@ USE_TZ = True
 
 
 # static & media
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'to_do_list/Static'),
@@ -153,9 +161,7 @@ if sys.argv[1:2] == ['runserver'] and '--nostatic' not in sys.argv:
 
 MEDIA_URL = '/media/'
 
-MEDIA_ROOT = os.path.join(BASE_DIR, 'Media') 
-
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'Media')
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
@@ -178,11 +184,9 @@ LOGGING = {
     },
     'handlers': {
         'file': {
-            'level': 'DEBUG',  
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': 'Logs/log.txt',
-            'maxBytes': 1024 * 1024 * 15,  
-            'backupCount': 10,
+            'level': 'DEBUG',
+            '()': 'to_do_list.logging_config.project_log_handler',
+            'project_dir': BASE_DIR,
             'formatter': 'verbose',
         },
         'console': {
