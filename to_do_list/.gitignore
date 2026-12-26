@@ -1,0 +1,8 @@
+# Local Django and Python packaging output
+/staticfiles/
+/build/
+/dist/
+/*.egg-info/
+/.ruff_cache/
+/local.sqlite3
+/local.sqlite3-*
