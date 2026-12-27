@@ -1,0 +1,19 @@
+{
+  "name": "ghosts6-todo-frontend-checks",
+  "private": true,
+  "scripts": {
+    "lint": "eslint to_do_list/Static/js && stylelint \"to_do_list/Static/css/*.css\""
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "stylelint": "18.2.0",
+    "stylelint-config-recommended": "19.1.0"
+  },
+  "stylelint": {
+    "extends": [
+      "stylelint-config-recommended"
+    ]
+  }
+}
