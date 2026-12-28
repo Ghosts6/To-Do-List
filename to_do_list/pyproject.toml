@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ghosts6-todo"
+description = "The Django ToDoList app and its local task CLI"
+requires-python = ">=3.9"
+dynamic = ["dependencies", "version"]
+
+[project.scripts]
+todo = "service.cli:main"
+
+[project.optional-dependencies]
+dev = ["ruff", "playwright>=1.45"]
+
+[tool.setuptools]
+packages = ["service", "service.migrations", "to_do_list"]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+version = {attr = "service.__version__"}
+
+[tool.setuptools.package-data]
+to_do_list = ["Template/**/*.html", "Static/**/*"]

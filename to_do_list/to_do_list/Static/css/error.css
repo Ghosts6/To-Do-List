@@ -1,0 +1,75 @@
+.error-header, .error-actions { display: flex; align-items: center; gap: 16px; }
+.error-header {
+  min-height: var(--header-height);
+  justify-content: space-between;
+  border-bottom: 1px solid var(--surface-hover);
+}
+.error-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+  max-width: 1096px;
+  padding-block: 56px 112px;
+}
+.error-art {
+  position: relative;
+  width: 100%;
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--accent);
+  container-type: inline-size;
+}
+.error-art::before {
+  position: absolute;
+  content: "";
+  z-index: -1;
+  inset: -10%;
+  background: radial-gradient(ellipse, rgba(0, 255, 0, .16), transparent 68%);
+}
+.error-art svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, .5));
+}
+.error-copy { grid-row: 1; grid-column: 1; }
+.error-copy h1 {
+  font-size: clamp(3.2rem, 6vw, 5.375rem);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: 1.08;
+  margin: 24px 0;
+}
+.error-copy h1 span { display: block; color: var(--accent); }
+.error-copy p {
+  max-width: 42ch;
+  color: var(--error-404-text);
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+}
+.error-actions { margin-top: 32px; flex-wrap: wrap; }
+.error-actions .btn { min-height: 52px; }
+@media (max-width: 800px) {
+  .error-layout {
+    grid-template-columns: 1fr;
+    align-content: center;
+    text-align: center;
+    gap: 24px;
+    padding-block: 32px 64px;
+  }
+  .error-art { grid-column: 1; width: min(72vw, 320px, 36svh); justify-self: center; }
+  .error-copy { grid-row: 2; }
+  .error-copy h1 { font-size: clamp(2.1rem, 8.8vw, 3.5rem); margin: 16px 0; }
+  .error-copy h1 span { display: inline; }
+  .error-copy p { margin-inline: auto; }
+  .error-actions { justify-content: center; gap: 12px; margin-top: 24px; }
+  .error-actions .btn { font-size: .875rem; min-height: 48px; padding-inline: 16px; }
+}
+@media (max-width: 800px) and (max-height: 720px) {
+  .error-layout { padding-block: 16px 24px; gap: 16px; }
+  .error-art { width: min(64vw, 30svh); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .error-art { animation: reveal-art .55s cubic-bezier(.2, .8, .3, 1) backwards; }
+  @keyframes reveal-art { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+}

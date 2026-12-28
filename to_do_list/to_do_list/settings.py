@@ -1,6 +1,8 @@
-from dotenv import load_dotenv
-from pathlib import Path
 import os
+import sys
+from pathlib import Path
+
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,7 +23,7 @@ SECRET_KEY = os.environ.get("SECRET_KEY")
 
 DEBUG = False
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = [host.strip() for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '*').split(',') if host.strip()]
 
 
 # Application definition
@@ -46,6 +48,18 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+LOGIN_URL = 'login_signin'
+PASSWORD_RESET_TIMEOUT = 3600
+PUBLIC_BASE_URL = os.environ.get('PUBLIC_BASE_URL', '').rstrip('/')
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'localhost')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '25'))
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', '').lower() in ('true', '1')
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'from@example.com')
 
 ROOT_URLCONF = 'to_do_list.urls'
 
@@ -76,9 +90,19 @@ WSGI_APPLICATION = 'to_do_list.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': BASE_DIR / (os.environ.get('TODO_DATABASE') or 'db.sqlite3'),
     }
 }
+
+# LiveServerTestCase shares one connection between simultaneous requests when
+# SQLite is in memory. Use independent connections like the running website.
+if sys.argv[1:2] == ['test']:
+    import atexit
+    import tempfile
+
+    _test_dir = tempfile.TemporaryDirectory(prefix='todo-tests-')
+    atexit.register(_test_dir.cleanup)
+    DATABASES['default']['TEST'] = {'NAME': os.path.join(_test_dir.name, 'test.sqlite3')}
 
 
 # Password validation
@@ -113,8 +137,6 @@ USE_TZ = True
 
 
 # static & media
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'to_do_list/Static'),
@@ -130,11 +152,16 @@ STORAGES = {
     },
 }
 
+# The development server should pick up source edits even with DEBUG disabled.
+if sys.argv[1:2] == ['runserver'] and '--nostatic' not in sys.argv:
+    STORAGES['staticfiles']['BACKEND'] = 'django.contrib.staticfiles.storage.StaticFilesStorage'
+    WHITENOISE_USE_FINDERS = True
+    WHITENOISE_AUTOREFRESH = True
+    WHITENOISE_MAX_AGE = 0
+
 MEDIA_URL = '/media/'
 
-MEDIA_ROOT = os.path.join(BASE_DIR, 'Media') 
-
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'Media')
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
@@ -157,11 +184,9 @@ LOGGING = {
     },
     'handlers': {
         'file': {
-            'level': 'DEBUG',  
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': 'Logs/log.txt',
-            'maxBytes': 1024 * 1024 * 15,  
-            'backupCount': 10,
+            'level': 'DEBUG',
+            '()': 'to_do_list.logging_config.project_log_handler',
+            'project_dir': BASE_DIR,
             'formatter': 'verbose',
         },
         'console': {

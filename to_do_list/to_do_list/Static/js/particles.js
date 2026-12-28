@@ -1,1 +1,80 @@
-particlesJS('particles-js',{particles:{number:{value:100,density:{enable:true,value_area:800}},color:{value:"#00ff00"},shape:{type:"circle",stroke:{width:0,color:"#000000"}},opacity:{value:0.5,random:true,anim:{enable:false,speed:1,opacity_min:0.1,sync:false}},size:{value:3,random:true,anim:{enable:false,speed:4,size_min:0.1,sync:false}},line_linked:{enable:true,distance:150,color:"#00ff00",opacity:0.4,width:1},move:{enable:true,speed:2,direction:"none",random:false,straight:false,out_mode:"out",bounce:false,attract:{enable:false,rotateX:600,rotateY:1200}}},interactivity:{detect_on:"canvas",events:{onhover:{enable:true,mode:"repulse"},onclick:{enable:true,mode:"push"},resize:true}},retina_detect:true});
+(() => {
+    const layer = document.getElementById('particles-js');
+    const colors = getComputedStyle(document.documentElement);
+    const token = name => colors.getPropertyValue(name).trim();
+    let scene;
+    let loading = false;
+
+    function particleCount() {
+        const compact = innerWidth <= 760;
+        const target = Math.round(innerWidth * innerHeight / (compact ? 6400 : 8500));
+        return Math.max(40, Math.min(compact ? 80 : 180, target));
+    }
+
+    function resize() {
+        const delta = particleCount() - scene.particles.array.length;
+        if (delta > 0) scene.fn.modes.pushParticles(delta);
+        if (delta < 0) scene.fn.modes.removeParticles(-delta);
+    }
+
+    function start() {
+        if (!window.particlesJS || scene || !Todo.canAnimate() || document.hidden) return;
+        const compact = matchMedia('(max-width: 760px)').matches;
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: particleCount(), density: { enable: false } },
+                color: { value: token('--particle-dot') },
+                shape: {
+                    type: ['circle', 'circle', 'triangle', 'edge', 'polygon', 'star'],
+                    polygon: { nb_sides: 5 },
+                    stroke: { width: 0, color: token('--particle-stroke') }
+                },
+                opacity: { value: Number(token('--particle-opacity')), random: true },
+                size: { value: compact ? 2.6 : 3.3, random: true },
+                line_linked: {
+                    enable: true, distance: compact ? 104 : 142, color: token('--particle-line'),
+                    opacity: Number(token('--particle-line-opacity')) * .55, width: 1
+                },
+                move: { enable: true, speed: 0.75, out_mode: 'out' }
+            },
+            interactivity: {
+                detect_on: 'window',
+                events: {
+                    onhover: { enable: matchMedia('(pointer: fine)').matches, mode: 'repulse' },
+                    onclick: { enable: true, mode: 'push' },
+                    resize: true
+                },
+                modes: { repulse: { distance: 72 }, push: { particles_nb: 1 } }
+            },
+            retina_detect: false
+        });
+        scene = window.pJSDom[0].pJS;
+        window.addEventListener('resize', resize);
+        // Keep the original click effect while bounding the pairwise line calculations.
+        window.addEventListener('click', () => {
+            if (scene.particles.array.length > particleCount() + 10) scene.fn.modes.removeParticles(1);
+        });
+    }
+
+    function update() {
+        const active = Todo.canAnimate() && !document.hidden;
+        layer.hidden = !Todo.canAnimate();
+        if (scene) {
+            cancelAnimationFrame(scene.fn.drawAnimFrame);
+            scene.interactivity.events.onclick.enable = active;
+            if (active) scene.fn.vendors.draw();
+        } else if (active && window.particlesJS) {
+            start();
+        } else if (active && !loading) {
+            loading = true;
+            const script = document.createElement('script');
+            script.src = layer.dataset.source;
+            script.onload = start;
+            document.head.appendChild(script);
+        }
+    }
+
+    document.addEventListener('todo:motionchange', update);
+    document.addEventListener('visibilitychange', update);
+    update();
+})();

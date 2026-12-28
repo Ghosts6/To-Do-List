@@ -2,29 +2,61 @@ name: Django CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: to_do_list
 
 jobs:
-  build:
+  django:
     runs-on: ubuntu-latest
     strategy:
-      max-parallel: 4
+      fail-fast: false
       matrix:
-        python-version: [3.7, 3.8, 3.9]
-
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v3
-      with:
-        python-version: ${{ matrix.python-version }}
-    - name: Install Dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r to_do_list/requirements.txt
-    - name: Run Tests
-      run: |
-        cd to_do_list
-        python manage.py test
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install CLI and configure a scratch database
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . ruff
+          echo "SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(48))')" >> "$GITHUB_ENV"
+          echo "TODO_DATABASE=$RUNNER_TEMP/todo.sqlite3" >> "$GITHUB_ENV"
+      - name: Check application and build static assets
+        run: |
+          ruff check .
+          python manage.py check
+          test -f Logs/log.txt
+          python manage.py migrate --noinput
+          python manage.py makemigrations --check --dry-run
+          python manage.py collectstatic --noinput
+          todo --version
+      - name: Run Django and CLI tests
+        run: python manage.py test
+      - name: Run browser scenarios
+        if: matrix.python-version == '3.12'
+        run: |
+          python -m pip install -e '.[dev]'
+          python -m playwright install --with-deps chromium
+          python manage.py test service.browser_tests
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: to_do_list/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
