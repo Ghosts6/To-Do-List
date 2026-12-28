@@ -10,6 +10,10 @@ Manage tasks from a Django website or the `todo` command. Both use the same acco
 - Search the FAQs or explore the architecture diagrams in **About App**.
 - Select **Pause motion** to turn off the effects. The 3D checklist loads only when visible and falls back to a CSS illustration on devices with limited resources, reduced motion or no WebGL 2.
 
+# 📹 Demo
+
+[Todo.webm](https://github.com/user-attachments/assets/ad40720c-d0f5-4548-9637-a081a678e168)
+
 ## Run locally
 
 CI runs on Python 3.12. These commands use Python 3.12 and a POSIX shell. Start from the directory where you want the checkout.
@@ -178,6 +182,7 @@ npm run lint
 
 [GitHub Actions](.github/workflows/django.yml) runs checks on pushes and pull requests to `main`.
 
-## Original project demo
 
-[![Watch the original video demo](https://github.com/user-attachments/assets/aff565bb-03a4-44d3-8dc1-ceee3a33d1d6)](https://youtu.be/Lv3cPE0Yc0c)
+## License
+
+This project uses the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY.md) for bundled dependencies.
