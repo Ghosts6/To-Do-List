@@ -395,3 +395,16 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# dev
+docs
+venv/
+.venv/
+
+# env var
+.env
+
+# Logs
+*.log
+
+.DS_Store
