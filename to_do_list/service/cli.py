@@ -222,8 +222,8 @@ def main(argv=None):
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'to_do_list.settings')
     try:
         django.setup()
-        from .models import Task
         from .categories import InvalidCategory
+        from .models import Task
         from .tasks import InvalidTask
 
         defaults = argparse.Namespace(user=os.environ.get('TODO_USER'), json=False, password_stdin=False)

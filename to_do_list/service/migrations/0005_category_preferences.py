@@ -7,12 +7,12 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
 
-    dependencies = [
+    dependencies = (
         ("service", "0004_task_help"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-    ]
+    )
 
-    operations = [
+    operations = (
         migrations.AlterField(
             model_name="task",
             name="category",
@@ -41,4 +41,4 @@ class Migration(migrations.Migration):
                 ),
             ],
         ),
-    ]
+    )

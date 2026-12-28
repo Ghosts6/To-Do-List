@@ -12,7 +12,7 @@ Manage tasks from a Django website or the `todo` command. Both use the same acco
 
 ## Run locally
 
-The project is tested on Python 3.9 through 3.13. These commands use Python 3.12 and a POSIX shell. Start from the directory where you want the checkout.
+CI runs on Python 3.12. These commands use Python 3.12 and a POSIX shell. Start from the directory where you want the checkout.
 
 ```sh
 git clone https://github.com/Ghosts6/To-Do-List.git
