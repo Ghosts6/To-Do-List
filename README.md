@@ -12,7 +12,8 @@ Manage tasks from a Django website or the `todo` command. Both use the same acco
 
 # 📹 Demo
 
-[Todo.webm](https://github.com/user-attachments/assets/ad40720c-d0f5-4548-9637-a081a678e168)
+[Todo.webm](https://github.com/user-attachments/assets/c521945d-35a7-4fe5-8daf-1d51bfd1a53a)
+
 
 ## Run locally
 
